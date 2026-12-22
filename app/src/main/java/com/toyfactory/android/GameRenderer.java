@@ -51,6 +51,12 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  if(cableVisible&&SystemClock.elapsedRealtime()<cableUntil)drawCable(hx,hy,hz,cableX,cableY,cableZ);
  if(puzzles.isSolved()||story.isChaseStarted()){cube(3.25f,0,-10.4f,2.4f,.25f,9,.10f,.13f,.15f,1);cube(2.05f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(4.45f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(3.25f,4,-10.4f,2.4f,.18f,9,.07f,.09f,.11f,1);cube(3.25f,3.9f,-9.4f,1.4f,.04f,.4f,.15f,.65f,.7f,1);FactoryWorld.draw(this,SystemClock.elapsedRealtime(),cz);}if(story.isPrototypeRevealVisible())drawPrototype(story.getRevealPrototypeX(cx),story.getRevealPrototypeZ(cz),SystemClock.elapsedRealtime());else if(story.isChaseStarted()&&story.isPrototypeVisible())drawPrototype(cx,story.getPrototypeZ(cz),SystemClock.elapsedRealtime());if(story.isGibletFound())drawGiblet(SystemClock.elapsedRealtime());
  }
+ private void drawDoctorSignalLoss(){
+  long now=SystemClock.elapsedRealtime();float flicker=((now/95L)%2L==0L)?.055f:.012f;
+  cube(0,2.56f,-5.665f,2.02f,1.15f,.025f,.008f,.012f,.018f,1);
+  for(int i=0;i<5;i++){float y=2.10f+i*.19f+(float)Math.sin(now*.013f+i*2f)*.035f;cube(0,y,-5.638f,1.92f,.018f,.018f,flicker,.055f,.065f,1);}
+  cube(-.66f,2.55f,-5.635f,.22f,.035f,.018f,.18f,.025f,.035f,1);
+ }
  private void drawDoctorTransmission(){
   cube(0,2.52f,-5.665f,.72f,.64f,.055f,.68f,.70f,.66f,1);
   cube(0,2.84f,-5.655f,.42f,.42f,.06f,.64f,.62f,.54f,1);
