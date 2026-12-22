@@ -39,9 +39,13 @@ def cylinder(name, location, radius, depth, rotation=None, vertices=32):
 def export_obj(name, objects, path):
     bpy.ops.object.select_all(action="DESELECT")
     for obj in objects:
+        bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
         bpy.context.view_layer.objects.active=obj
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]
     bpy.ops.object.join()
     obj=bpy.context.object
