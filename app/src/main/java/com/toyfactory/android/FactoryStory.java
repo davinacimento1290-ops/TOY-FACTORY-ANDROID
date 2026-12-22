@@ -139,6 +139,8 @@ final class FactoryStory {
     boolean hasFirstGrabPack(){return firstPack&&!secondPack?true:secondPack;}
     boolean hasSecondGrabPack(){return secondPack;}
     boolean isPanelUnlocking(){return panelUnlockAt>0L;}
+    boolean isGrabPackDisabled(){return phase==Phase.POWER_FAILURE||phase==Phase.DERAIL||phase==Phase.BLACKOUT||phase==Phase.TITLE||phase==Phase.WAKE||phase==Phase.SECOND_GRABPACK;}
+    boolean isElevatorDamaged(){return phase.ordinal()>=Phase.HUGGY_RETURN.ordinal()&&phase.ordinal()<=Phase.TITLE.ordinal();}
     int getCompletedDelays(){return completedDelays;}
     float getChaseDistance(){return phase.ordinal()<Phase.HUGGY_CHASE.ordinal()?prototypeDistance:huggyDistance;}
     float getPrototypeZ(float z){return z+prototypeDistance;}
