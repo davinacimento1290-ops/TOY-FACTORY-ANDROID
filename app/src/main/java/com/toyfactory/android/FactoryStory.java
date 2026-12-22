@@ -23,12 +23,12 @@ final class FactoryStory {
             "DESVIO FERROVIÁRIO","FREIO DA ESTEIRA","PORTÃO DE CARGA"
     };
 
-    void update(float playerDx,float playerDz,float playerZ) {
+    void update(float playerDx,float playerDz,float playerZ,boolean exitOpened) {
         long now=SystemClock.elapsedRealtime();
         float dt=Math.min(.05f,Math.max(0f,(now-lastTick)/1000f));
         lastTick=now;
         long elapsed=(now-startedAt)/1000L;
-        if(elapsed>=27L)chaseStarted=true;
+        if(elapsed>=27L&&exitOpened)chaseStarted=true;
         if(chaseStarted&&!gibletFound){
             float playerSpeed=(float)Math.sqrt(playerDx*playerDx+playerDz*playerDz)/Math.max(dt,.001f);
             float enemySpeed=Math.min(4.3f,2.5f+Math.max(0f,elapsed-27L)*.025f);
@@ -100,6 +100,7 @@ final class FactoryStory {
     String getObjective(float playerZ){
         long t=(SystemClock.elapsedRealtime()-startedAt)/1000L;
         if(t>=9&&t<15)return "ENCONTRE UMA SAÍDA DA ALA MÉDICA";
+        if(!chaseStarted&&t>=27L)return "LIBERE A SAÍDA DA ALA MÉDICA";
         if(chaseStarted&&!gibletFound){
             if(completedDelays==0&&playerZ>-278f)return "FUJA — PROCURE O DESVIO FERROVIÁRIO";
             if(completedDelays==1&&playerZ>-372f)return "ALCANCE O FREIO DA ESTEIRA";
