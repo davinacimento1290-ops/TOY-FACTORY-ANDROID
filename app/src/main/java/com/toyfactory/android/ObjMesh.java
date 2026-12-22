@@ -15,6 +15,7 @@ import java.util.List;
 final class ObjMesh {
     private final FloatBuffer data;
     private final int count;
+    private final float[] model=new float[16],mvp=new float[16];
 
     private ObjMesh(float[] vertices) {
         count = vertices.length / 6;
@@ -74,7 +75,6 @@ final class ObjMesh {
     void draw(float[] vp, int pos, int norm, int mvpLoc, int modelLoc,
               int colorLoc, float x, float y, float z, float sx, float sy,
               float sz, float rotation, float r, float g, float b) {
-        float[] model=new float[16],mvp=new float[16];
         Matrix.setIdentityM(model,0);
         Matrix.translateM(model,0,x,y,z);
         Matrix.rotateM(model,0,rotation,0,1,0);
