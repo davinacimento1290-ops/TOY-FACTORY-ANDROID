@@ -3,129 +3,179 @@ package com.toyfactory.android;
 import android.os.SystemClock;
 
 /**
- * Opening chapter state machine: Doctor transmission, Prototype pursuit,
- * three one-touch environmental delays, then the Giblet encounter.
- * All dialogue is subtitle-only. No borrowed character assets are required.
+ * Campaign progression controller. Coordinates the opening Prototype encounter,
+ * school discovery, first GrabPack, Huggy door panels and elevator escape.
+ * All timing uses monotonic elapsed realtime.
  */
 final class FactoryStory {
-    private long startedAt=SystemClock.elapsedRealtime();
-    private long lastTick=startedAt;
-    private long eventUntil=0L;
-    private String event="";
-    private float chaseDistance=17f;
-    private int completedDelays=0;
-    private boolean chaseStarted=false;
-    private boolean gibletFound=false;
-    private boolean nearCatchWarned=false;
-    private long gibletFoundAt=0L;
+    private enum Phase {
+        MEDICAL_INTRO, PROTOTYPE_CHASE, SCHOOL_APPROACH, SCHOOL_SEARCH,
+        FIRST_GRABPACK, HUGGY_CHASE, PANEL_ONE_WAIT, PANEL_TWO_APPROACH,
+        ELEVATOR_APPROACH, ELEVATOR_PANEL_WAIT, HUGGY_RETURN,
+        POWER_FAILURE, DERAIL, BLACKOUT, TITLE, WAKE, SECOND_GRABPACK,
+        CONTINUE
+    }
 
+    private Phase phase = Phase.MEDICAL_INTRO;
+    private long startedAt = SystemClock.elapsedRealtime();
+    private long phaseAt = startedAt;
+    private long lastTick = startedAt;
+    private long eventUntil;
+    private String event = "";
+    private float prototypeDistance = 17f;
+    private float huggyDistance = 19f;
+    private int completedDelays;
+    private boolean nearCatchWarned;
+    private boolean firstPack;
+    private boolean secondPack;
+    private boolean panelOne;
+    private boolean panelTwo;
+    private long panelUnlockAt;
+    private int requiredHand = 0; // yellow receiver module
     private static final float[] DELAY_X={13f,-13f,13f};
     private static final float[] DELAY_Z={-280f,-372f,-468f};
-    private static final String[] DELAY_NAMES={
-            "DESVIO FERROVIÁRIO","FREIO DA ESTEIRA","PORTÃO DE CARGA"
-    };
+    private static final String[] DELAY_NAMES={"DESVIO FERROVIÁRIO","FREIO DA ESTEIRA","PORTÃO DE CARGA"};
 
-    void update(float playerDx,float playerDz,float playerZ,boolean exitOpened) {
+    void update(float dx,float dz,float playerZ,boolean ignored) {
         long now=SystemClock.elapsedRealtime();
         float dt=Math.min(.05f,Math.max(0f,(now-lastTick)/1000f));
         lastTick=now;
         long elapsed=(now-startedAt)/1000L;
-        if(elapsed>=16L)chaseStarted=true;
-        if(chaseStarted&&!gibletFound){
-            float playerSpeed=(float)Math.sqrt(playerDx*playerDx+playerDz*playerDz)/Math.max(dt,.001f);
-            float enemySpeed=Math.min(4.3f,2.5f+Math.max(0f,elapsed-27L)*.025f);
-            chaseDistance-= (enemySpeed-playerSpeed)*dt;
-            if(chaseDistance<3.4f){
-                chaseDistance=3.4f;
-                if(!nearCatchWarned){
-                    show("O PROTOTYPE ESTÁ MUITO PERTO! USE O AMBIENTE PARA GANHAR TEMPO.");
-                    nearCatchWarned=true;
-                }
-            }
-            if(chaseDistance>25f)chaseDistance=25f;
+        if(phase==Phase.MEDICAL_INTRO && elapsed>=16L) change(Phase.PROTOTYPE_CHASE,"O PROTÓTIPO ESTÁ VINDO! FUJA DA ALA MÉDICA.");
+        if(phase==Phase.PROTOTYPE_CHASE){
+            float speed=(float)Math.sqrt(dx*dx+dz*dz)/Math.max(dt,.001f);
+            prototypeDistance=clamp(prototypeDistance-(2.7f-speed)*dt,3.4f,25f);
+            if(playerZ<=-535f) change(Phase.SCHOOL_APPROACH,"VOCÊ CHEGOU AO COMPLEXO ESCOLAR. PROCURE UMA SAÍDA.");
         }
-        if(!gibletFound&&completedDelays>=3&&playerZ<=-535f){
-            gibletFound=true;
-            gibletFoundAt=now;
-            show("GIBLET: Por aqui! Rápido, antes que ele alcance você!");
+        if(phase==Phase.HUGGY_CHASE){
+            float speed=(float)Math.sqrt(dx*dx+dz*dz)/Math.max(dt,.001f);
+            huggyDistance=clamp(huggyDistance-(3.0f-speed)*dt,3.2f,28f);
+            if(playerZ<=-590f && !panelOne) change(Phase.PANEL_ONE_WAIT,"PAINEL DE MÃO: USE A MÃO AMARELA E AGUARDE A TRAVA.");
+        }
+        if(phase==Phase.PANEL_ONE_WAIT && panelUnlockAt>0L && now>=panelUnlockAt){
+            panelOne=true;panelUnlockAt=0L;change(Phase.PANEL_TWO_APPROACH,"PORTA LIBERADA! CORRA PARA O ELEVADOR.");
+        }
+        if(phase==Phase.PANEL_TWO_APPROACH && playerZ<=-615f) change(Phase.ELEVATOR_APPROACH,"ENTRE NO ELEVADOR!");
+        if(phase==Phase.ELEVATOR_APPROACH && playerZ<=-640f) change(Phase.ELEVATOR_PANEL_WAIT,"PAINEL INTERNO: CONECTE A MÃO AMARELA.");
+        if(phase==Phase.ELEVATOR_PANEL_WAIT && panelUnlockAt>0L && now>=panelUnlockAt){
+            panelTwo=true;panelUnlockAt=0L;change(Phase.HUGGY_RETURN,"ALERTA: MOVIMENTO DETECTADO NO ELEVADOR!");
+        }
+        if(phase==Phase.HUGGY_RETURN && now-phaseAt>=2200L) change(Phase.POWER_FAILURE,"SINAL ELÉTRICO INTERROMPIDO — GRABPACK DESATIVADO.");
+        if(phase==Phase.POWER_FAILURE && now-phaseAt>=1800L) change(Phase.DERAIL,"FALHA NO ELEVADOR!");
+        if(phase==Phase.DERAIL && now-phaseAt>=2400L) change(Phase.BLACKOUT,"");
+        if(phase==Phase.BLACKOUT && now-phaseAt>=900L) change(Phase.TITLE,"");
+        if(phase==Phase.TITLE && now-phaseAt>=2600L) change(Phase.WAKE,"ENCONTRE OUTRO GRABPACK");
+        if(phase==Phase.WAKE && playerZ<=-720f) change(Phase.SECOND_GRABPACK,"ENCONTRE OUTRO GRABPACK");
+        if(phase==Phase.SECOND_GRABPACK && playerZ<=-735f) {
+            secondPack=true;change(Phase.CONTINUE,"GRABPACK RECUPERADO. A EXPLORAÇÃO CONTINUA.");
         }
     }
 
     boolean interact(float x,float z) {
-        if(!chaseStarted||gibletFound)return false;
-        if(completedDelays>=DELAY_Z.length)return false;
-        float target=DELAY_Z[completedDelays];
-        float dx=x-DELAY_X[completedDelays],dz=z-target;
-        if(dx*dx+dz*dz>8.0f*8.0f){
-            return false;
+        if(phase==Phase.SCHOOL_APPROACH||phase==Phase.SCHOOL_SEARCH){
+            if(z<-535f&&z>-570f&&Math.abs(x)<7f){
+                change(Phase.SCHOOL_SEARCH,"A ESCOLA ESTÁ ABANDONADA. INVESTIGUE A SALA DE EQUIPAMENTOS.");
+                if(z<-552f){firstPack=true;change(Phase.HUGGY_CHASE,"GRABPACK ENCONTRADO! UM SOM ECOA PELO CORREDOR...");}
+                return true;
+            }
         }
-        String name=DELAY_NAMES[completedDelays];
-        completedDelays++;
-        chaseDistance=Math.min(25f,chaseDistance+13.5f);
-        nearCatchWarned=false;
-        show(name+" ACIONADO — O PROTOTYPE FOI ATRASADO!");
-        return true;
+        if(phase==Phase.SECOND_GRABPACK||phase==Phase.WAKE){
+            if(z<-718f&&z>-748f&&Math.abs(x)<7f){secondPack=true;change(Phase.CONTINUE,"SEGUNDO GRABPACK EQUIPADO.");return true;}
+        }
+        if(phase==Phase.PROTOTYPE_CHASE && completedDelays<3){
+            int n=completedDelays;float ax=x-DELAY_X[n],az=z-DELAY_Z[n];
+            if(ax*ax+az*az<=64f){completedDelays++;prototypeDistance=Math.min(25f,prototypeDistance+12f);show(DELAY_NAMES[n]+" ACIONADO — O PROTÓTIPO FOI ATRASADO.");return true;}
+        }
+        return false;
+    }
+
+    boolean firePanel(int toolId,float x,float z) {
+        if(toolId!=requiredHand){show("MÃO INCORRETA. O RECEPTOR INDICA A MÃO AMARELA.");return false;}
+        long now=SystemClock.elapsedRealtime();
+        if(phase==Phase.PANEL_ONE_WAIT && !panelOne && z<=-585f && z>-610f){
+            panelUnlockAt=now+2000L;show("MÃO CONECTADA — DESTRAVANDO... 2 SEGUNDOS.");return true;
+        }
+        if(phase==Phase.ELEVATOR_PANEL_WAIT && !panelTwo && z<=-635f && z>-660f){
+            panelUnlockAt=now+2000L;show("PAINEL INTERNO CONECTADO — AGUARDE 2 SEGUNDOS.");return true;
+        }
+        return false;
     }
 
     boolean canEnterGibletZone(float z) {
-        if(z>-284f)return true;
-        if(completedDelays<1)return false;
-        if(z>-378f)return true;
-        if(completedDelays<2)return false;
-        if(z>-474f)return true;
-        if(completedDelays<3)return false;
+        if(phase==Phase.PROTOTYPE_CHASE && completedDelays<3){
+            if(z<=DELAY_Z[0]+2f&&completedDelays<1)return false;
+            if(z<=DELAY_Z[1]+2f&&completedDelays<2)return false;
+            if(z<=DELAY_Z[2]+2f&&completedDelays<3)return false;
+        }
+        if(phase==Phase.PANEL_ONE_WAIT && z<-590f && panelUnlockAt==0L)return false;
+        if(phase==Phase.PANEL_TWO_APPROACH && z<-640f)return false;
+        if(phase==Phase.ELEVATOR_PANEL_WAIT && z<-660f && panelUnlockAt==0L)return false;
         return true;
     }
 
-    void reset(){startedAt=SystemClock.elapsedRealtime();lastTick=startedAt;eventUntil=0L;event="";chaseDistance=17f;completedDelays=0;chaseStarted=false;gibletFound=false;nearCatchWarned=false;gibletFoundAt=0L;}
+    void reset(){
+        phase=Phase.MEDICAL_INTRO;startedAt=SystemClock.elapsedRealtime();phaseAt=startedAt;lastTick=startedAt;
+        event="";eventUntil=0;prototypeDistance=17f;huggyDistance=19f;completedDelays=0;
+        nearCatchWarned=false;firstPack=false;secondPack=false;panelOne=false;panelTwo=false;panelUnlockAt=0;
+    }
+    private void change(Phase p,String message){phase=p;phaseAt=SystemClock.elapsedRealtime();panelUnlockAt=0L;if(message!=null&&!message.isEmpty())show(message);}
+    private void show(String s){event=s;eventUntil=SystemClock.elapsedRealtime()+4200L;}
+    private static float clamp(float v,float lo,float hi){return Math.max(lo,Math.min(hi,v));}
 
-    boolean isChaseStarted(){return chaseStarted;}
-    boolean isCutsceneActive(){long now=SystemClock.elapsedRealtime(),t=now-startedAt;return (!gibletFound&&t<16000L)||(gibletFound&&now-gibletFoundAt<3200L);}
-    boolean isDoctorVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)<8200L;}
-    boolean isDoctorSignalLost(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t>=8200L&&t<16000L;}
-    boolean isPrototypeRevealVisible(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t>=9800L&&t<16000L;}
-    boolean isPrototypeVisible(){return !gibletFound&&((SystemClock.elapsedRealtime()-startedAt)>=9800L);}
-    float getCameraYaw(float base){float t=(SystemClock.elapsedRealtime()-startedAt)/1000f;if(t<8.2f)return base;float a=Math.min(1f,Math.max(0f,(t-8.2f)/2.1f));a=a*a*(3f-2f*a);if(t>14.7f){float back=Math.min(1f,(t-14.7f)/1.3f);back=back*back*(3f-2f*back);a*=1f-back;}return base+1.12f*a;}
-    float getCameraPitch(float base){float t=(SystemClock.elapsedRealtime()-startedAt)/1000f;if(t<8.2f)return base;float a=Math.min(1f,Math.max(0f,(t-8.2f)/2.1f));a=a*a*(3f-2f*a);if(t>14.7f){float back=Math.min(1f,(t-14.7f)/1.3f);back=back*back*(3f-2f*back);a*=1f-back;}return base-.035f*a;}
-    float getRevealPrototypeX(float playerX){return playerX+4.6f;}
-    float getRevealPrototypeZ(float playerZ){return playerZ-2.7f;}
-    boolean isGibletFound(){return gibletFound;}
+    boolean isChaseStarted(){return phase.ordinal()>=Phase.PROTOTYPE_CHASE.ordinal()&&phase.ordinal()<Phase.CONTINUE.ordinal();}
+    boolean isCutsceneActive(){
+        long now=SystemClock.elapsedRealtime();
+        return (phase==Phase.MEDICAL_INTRO&&now-startedAt<16000L)
+          || phase==Phase.HUGGY_RETURN || phase==Phase.POWER_FAILURE || phase==Phase.DERAIL
+          || phase==Phase.BLACKOUT || phase==Phase.TITLE;
+    }
+    boolean isDoctorVisible(){return phase==Phase.MEDICAL_INTRO&&SystemClock.elapsedRealtime()-startedAt<8200L;}
+    boolean isDoctorSignalLost(){long t=SystemClock.elapsedRealtime()-startedAt;return phase==Phase.MEDICAL_INTRO&&t>=8200L&&t<16000L;}
+    boolean isPrototypeRevealVisible(){long t=SystemClock.elapsedRealtime()-startedAt;return phase==Phase.MEDICAL_INTRO&&t>=9800L&&t<16000L;}
+    boolean isPrototypeVisible(){return phase==Phase.PROTOTYPE_CHASE;}
+    boolean isHuggyVisible(){return phase.ordinal()>=Phase.HUGGY_CHASE.ordinal()&&phase.ordinal()<=Phase.TITLE.ordinal();}
+    boolean isBlackout(){return phase==Phase.BLACKOUT;}
+    boolean isTitleCard(){return phase==Phase.TITLE;}
+    boolean hasFirstGrabPack(){return firstPack&&!secondPack?true:secondPack;}
+    boolean hasSecondGrabPack(){return secondPack;}
+    boolean isPanelUnlocking(){return panelUnlockAt>0L;}
     int getCompletedDelays(){return completedDelays;}
-    float getPrototypeZ(float playerZ){return playerZ+chaseDistance;}
-    float getChaseDistance(){return chaseDistance;}
+    float getChaseDistance(){return phase.ordinal()<Phase.HUGGY_CHASE.ordinal()?prototypeDistance:huggyDistance;}
+    float getPrototypeZ(float z){return z+prototypeDistance;}
+    float getHuggyZ(float z){return z+huggyDistance;}
+    float getRevealPrototypeX(float x){return x+4.6f;}
+    float getRevealPrototypeZ(float z){return z-2.7f;}
+    float getCameraYaw(float base){if(isPrototypeRevealVisible())return base+1.12f;return base;}
+    float getCameraPitch(float base){return isPrototypeRevealVisible()?base-.035f:base;}
+    boolean isGibletFound(){return false;}
 
     String getSubtitle(){
         long t=(SystemClock.elapsedRealtime()-startedAt)/1000L;
-        if(t<3)return "VOCÊ: Doutor? Onde eu estou?";
-        if(t<6.5f)return "THE DOCTOR: Você está na ala médica. Escute com atenção.";
-        if(t<8.2f)return "VOCÊ: Doutor...? Você ainda está aí?";
-        if(t<12.5f)return "THE PROTOTYPE: Eu te salvei...";
-        if(t<16f)return "THE PROTOTYPE: ...para você virar um brinquedo. Só que você me desobedeceu.";
+        if(phase==Phase.MEDICAL_INTRO){if(t<3)return "VOCÊ: Doutor? Onde eu estou?";if(t<6.5f)return "THE DOCTOR: Você está na ala médica. Escute com atenção.";if(t<8.2f)return "VOCÊ: Doutor...?";if(t<12.5f)return "THE PROTOTYPE: Eu te salvei...";if(t<16f)return "THE PROTOTYPE: Você não deveria ter chegado tão longe.";}
+        if(phase==Phase.TITLE)return "POPPY PLAYTIME 6";
+        if(phase==Phase.BLACKOUT)return "";
         if(SystemClock.elapsedRealtime()<eventUntil)return event;
-        if(gibletFound)return "GIBLET: Eu sei uma passagem. Venha comigo!";
         return "";
     }
-
-    String getObjective(float playerZ){
-        long t=(SystemClock.elapsedRealtime()-startedAt)/1000L;
-        if(t>=2&&t<6)return "OBSERVE A TRANSMISSÃO";
-        if(t>=16L&&!chaseStarted)return "FUJA PELO CORREDOR";
-        if(chaseStarted&&!gibletFound){
-            if(completedDelays==0&&playerZ>-278f)return "FUJA — PROCURE O DESVIO FERROVIÁRIO";
-            if(completedDelays==1&&playerZ>-372f)return "ALCANCE O FREIO DA ESTEIRA";
-            if(completedDelays==2&&playerZ>-468f)return "ATIVE O PORTÃO DE CARGA";
-            if(completedDelays>=3)return "ENCONTRE GIBLET";
+    String getObjective(float z){
+        switch(phase){
+            case MEDICAL_INTRO:return "OBSERVE A TRANSMISSÃO";
+            case PROTOTYPE_CHASE:
+                if(completedDelays<3)return completedDelays==0?"FUJA — PROCURE O DESVIO FERROVIÁRIO":completedDelays==1?"ALCANCE O FREIO DA ESTEIRA":"ATIVE O PORTÃO DE CARGA";
+                return "FUJA PARA O COMPLEXO ESCOLAR";
+            case SCHOOL_APPROACH:case SCHOOL_SEARCH:return "INVESTIGUE A ESCOLA E PROCURE O GRABPACK";
+            case PANEL_ONE_WAIT:return panelUnlockAt>0L?"DESTRAVANDO PORTA...":"USE A MÃO INDICADA NO PAINEL";
+            case PANEL_TWO_APPROACH:case ELEVATOR_APPROACH:return "CORRA PARA O ELEVADOR";
+            case ELEVATOR_PANEL_WAIT:return "CONECTE A MÃO AMARELA AO PAINEL";
+            case HUGGY_RETURN:case POWER_FAILURE:case DERAIL:case BLACKOUT:case TITLE:return "";
+            case WAKE:case SECOND_GRABPACK:return "ENCONTRE OUTRO GRABPACK";
+            default:return firstPack?"FUJA DO HUGGY WUGGY":"EXPLORE O COMPLEXO";
         }
-        if(gibletFound)return "SIGA GIBLET PARA FORA DO SETOR";
-        return "";
     }
-
     String getInteractionHint(float x,float z){
-        if(!chaseStarted||gibletFound||completedDelays>=3)return "";
-        float dx=x-DELAY_X[completedDelays],dz=z-DELAY_Z[completedDelays];if(dx*dx+dz*dz<11f*11f)
-            return "TOQUE INTERAGIR: "+DELAY_NAMES[completedDelays];
+        if((phase==Phase.SCHOOL_APPROACH||phase==Phase.SCHOOL_SEARCH)&&z<-535f&&z>-570f&&Math.abs(x)<7f)return "TOQUE INTERAGIR: INVESTIGAR SALA DE EQUIPAMENTOS";
+        if((phase==Phase.WAKE||phase==Phase.SECOND_GRABPACK)&&z<-718f&&z>-748f)return "TOQUE INTERAGIR: PEGAR GRABPACK";
+        if(phase==Phase.PANEL_ONE_WAIT||phase==Phase.ELEVATOR_PANEL_WAIT)return "MIRE NO RECEPTOR E DISPARAR A MÃO AMARELA";
         return "";
     }
-
-    private void show(String text){event=text;eventUntil=SystemClock.elapsedRealtime()+4200L;}
 }
