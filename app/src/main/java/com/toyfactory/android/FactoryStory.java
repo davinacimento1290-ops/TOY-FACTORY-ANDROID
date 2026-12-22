@@ -44,12 +44,12 @@ final class FactoryStory {
         if(phase==Phase.MEDICAL_INTRO && elapsed>=16L) change(Phase.PROTOTYPE_CHASE,"O PROTÓTIPO ESTÁ VINDO! FUJA DA ALA MÉDICA.");
         if(phase==Phase.PROTOTYPE_CHASE){
             float speed=(float)Math.sqrt(dx*dx+dz*dz)/Math.max(dt,.001f);
-            prototypeDistance=clamp(prototypeDistance-(2.7f-speed)*dt,3.4f,25f);
+            prototypeDistance=clamp(prototypeDistance-(3.65f-speed)*dt,3.4f,25f);
             if(playerZ<=-535f) change(Phase.SCHOOL_APPROACH,"VOCÊ CHEGOU AO COMPLEXO ESCOLAR. PROCURE UMA SAÍDA.");
         }
         if(phase==Phase.HUGGY_CHASE){
             float speed=(float)Math.sqrt(dx*dx+dz*dz)/Math.max(dt,.001f);
-            huggyDistance=clamp(huggyDistance-(3.0f-speed)*dt,3.2f,28f);
+            huggyDistance=clamp(huggyDistance-(4.05f-speed)*dt,3.2f,28f);
             if(playerZ<=-590f && !panelOne) change(Phase.PANEL_ONE_WAIT,"PAINEL DE MÃO: USE A MÃO AMARELA E AGUARDE A TRAVA.");
         }
         if(phase==Phase.PANEL_ONE_WAIT && panelUnlockAt>0L && now>=panelUnlockAt){
@@ -176,6 +176,7 @@ final class FactoryStory {
         }
     }
     String getInteractionHint(float x,float z){
+        if(phase==Phase.PROTOTYPE_CHASE&&completedDelays<3){int n=completedDelays;float dx=x-DELAY_X[n],dz=z-DELAY_Z[n];if(dx*dx+dz*dz<11f*11f)return "TOQUE INTERAGIR: "+DELAY_NAMES[n];}
         if((phase==Phase.SCHOOL_APPROACH||phase==Phase.SCHOOL_SEARCH)&&z<-535f&&z>-570f&&Math.abs(x)<7f)return "TOQUE INTERAGIR: INVESTIGAR SALA DE EQUIPAMENTOS";
         if((phase==Phase.WAKE||phase==Phase.SECOND_GRABPACK)&&z<-718f&&z>-748f)return "TOQUE INTERAGIR: PEGAR GRABPACK";
         if(phase==Phase.PANEL_ONE_WAIT||phase==Phase.ELEVATOR_PANEL_WAIT)return "MIRE NO RECEPTOR E DISPARAR A MÃO AMARELA";
