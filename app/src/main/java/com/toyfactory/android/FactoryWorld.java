@@ -134,7 +134,8 @@ final class FactoryWorld {
         g.cube(0,6.0f,-68f,16f,.22f,22f,.09f,.12f,.14f,1);
         g.cube(-8f,3f,-68f,.22f,6f,22f,.18f,.23f,.25f,1);
         g.cube(8f,3f,-68f,.22f,6f,22f,.18f,.23f,.25f,1);
-        g.cube(0,3f,-79f,16f,6f,.22f,.18f,.23f,.25f,1);
+        g.cube(-5.2f,3f,-79f,5.6f,6f,.22f,.18f,.23f,.25f,1);
+        g.cube(5.2f,3f,-79f,5.6f,6f,.22f,.18f,.23f,.25f,1);
         for(int rack=0;rack<5;rack++){
             float x=-6.0f+rack*3f;
             g.cube(x,2.1f,-67f,.18f,4.0f,5.5f,.36f,.43f,.44f,1);
