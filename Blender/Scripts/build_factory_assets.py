@@ -83,12 +83,6 @@ def build_fan():
     parts=[]
     parts.append(bevel_cube("Fan housing",(0,0,0),(2.5,2.5,.35),.18))
     parts.append(cylinder("Fan hub",(0,0,.28),.28,.22))
-    for angle in (0,90,180,270):
-        blade=bevel_cube("Fan blade",(0,.72,.25),(.24,1.15,.12),.07)
-        blade.rotation_euler[2]=angle*3.14159265/180.0
-        bpy.context.view_layer.objects.active=blade
-        bpy.ops.object.transform_apply(location=False,rotation=True,scale=False)
-        parts.append(blade)
     export_obj("fan",parts,os.path.join(OUT,"factory_fan.obj"))
 
 build_press()
