@@ -21,7 +21,7 @@ public final class PuzzleEngine{
  public synchronized void resetProgress(){stage=0;progress=0;active=false;for(int i=0;i<4;i++)diverters[i]=false;feedback="Campanha reiniciada.";prefs.edit().remove(KEY_STAGE).apply();}
  public synchronized boolean isActive(){return active;}public synchronized boolean isSolved(){return stage>=4;}public synchronized int getStage(){return stage;}public synchronized int getProgress(){return progress;}
  public synchronized int getTargetLength(){return stage>=4?0:stage==2?4:SEQUENCES[stage].length;}
- public synchronized int getOptionCount(){return stage>=4?0:stage==1?4:5;}
+ public synchronized int getOptionCount(){return stage>=4?0:(stage==1||stage==2)?4:5;}
  public synchronized String getTitle(){return stage>=4?"SISTEMA ESTABILIZADO":TITLES[stage];}
  public synchronized String getInstruction(){return stage>=4?"A porta médica foi liberada.":INSTRUCTIONS[stage];}
  public synchronized String getFeedback(){return feedback;}
