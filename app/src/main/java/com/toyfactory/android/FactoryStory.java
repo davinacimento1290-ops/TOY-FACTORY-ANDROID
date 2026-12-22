@@ -28,6 +28,7 @@ final class FactoryStory {
     private boolean nearCatchWarned;
     private boolean firstPack;
     private boolean secondPack;
+    private boolean wakeRelocated;
     private boolean panelOne;
     private boolean panelTwo;
     private long panelUnlockAt;
@@ -66,16 +67,19 @@ final class FactoryStory {
         if(phase==Phase.BLACKOUT && now-phaseAt>=900L) change(Phase.TITLE,"");
         if(phase==Phase.TITLE && now-phaseAt>=2600L) change(Phase.WAKE,"ENCONTRE OUTRO GRABPACK");
         if(phase==Phase.WAKE && playerZ<=-720f) change(Phase.SECOND_GRABPACK,"ENCONTRE OUTRO GRABPACK");
-        if(phase==Phase.SECOND_GRABPACK && playerZ<=-735f) {
-            secondPack=true;change(Phase.CONTINUE,"GRABPACK RECUPERADO. A EXPLORAÇÃO CONTINUA.");
-        }
+        // The second pack is collected only through the explicit interaction, never by crossing a coordinate.
     }
 
     boolean interact(float x,float z) {
         if(phase==Phase.SCHOOL_APPROACH||phase==Phase.SCHOOL_SEARCH){
             if(z<-535f&&z>-570f&&Math.abs(x)<7f){
-                change(Phase.SCHOOL_SEARCH,"A ESCOLA ESTÁ ABANDONADA. INVESTIGUE A SALA DE EQUIPAMENTOS.");
-                if(z<-552f){firstPack=true;change(Phase.HUGGY_CHASE,"GRABPACK ENCONTRADO! UM SOM ECOA PELO CORREDOR...");}
+                float packDx=x,packDz=z+557f;
+                if(packDx*packDx+packDz*packDz<4.5f*4.5f){
+                    firstPack=true;
+                    change(Phase.HUGGY_CHASE,"GRABPACK ENCONTRADO! UM SOM ECOA PELO CORREDOR...");
+                }else{
+                    change(Phase.SCHOOL_SEARCH,"A ESCOLA ESTÁ ABANDONADA. INVESTIGUE A SALA DE EQUIPAMENTOS.");
+                }
                 return true;
             }
         }
@@ -117,7 +121,7 @@ final class FactoryStory {
     void reset(){
         phase=Phase.MEDICAL_INTRO;startedAt=SystemClock.elapsedRealtime();phaseAt=startedAt;lastTick=startedAt;
         event="";eventUntil=0;prototypeDistance=17f;huggyDistance=19f;completedDelays=0;
-        nearCatchWarned=false;firstPack=false;secondPack=false;panelOne=false;panelTwo=false;panelUnlockAt=0;
+        nearCatchWarned=false;firstPack=false;secondPack=false;wakeRelocated=false;panelOne=false;panelTwo=false;panelUnlockAt=0;
     }
     private void change(Phase p,String message){phase=p;phaseAt=SystemClock.elapsedRealtime();panelUnlockAt=0L;if(message!=null&&!message.isEmpty())show(message);}
     private void show(String s){event=s;eventUntil=SystemClock.elapsedRealtime()+4200L;}
@@ -139,6 +143,10 @@ final class FactoryStory {
     boolean isTitleCard(){return phase==Phase.TITLE;}
     boolean hasFirstGrabPack(){return firstPack&&!secondPack?true:secondPack;}
     boolean hasSecondGrabPack(){return secondPack;}
+    boolean consumeWakeRelocation(){
+        if(phase==Phase.WAKE&&!wakeRelocated){wakeRelocated=true;return true;}
+        return false;
+    }
     boolean isPanelUnlocking(){return panelUnlockAt>0L;}
     boolean isPanelActive(){return phase==Phase.PANEL_ONE_WAIT||phase==Phase.ELEVATOR_PANEL_WAIT;}
     float getPanelTargetZ(){return phase==Phase.PANEL_ONE_WAIT?-591.70f:(phase==Phase.ELEVATOR_PANEL_WAIT?-644.78f:0f);}
