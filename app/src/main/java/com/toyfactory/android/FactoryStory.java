@@ -17,6 +17,7 @@ final class FactoryStory {
     private boolean chaseStarted=false;
     private boolean gibletFound=false;
     private boolean nearCatchWarned=false;
+    private long gibletFoundAt=0L;
 
     private static final float[] DELAY_X={13f,-13f,13f};
     private static final float[] DELAY_Z={-280f,-372f,-468f};
@@ -45,6 +46,7 @@ final class FactoryStory {
         }
         if(!gibletFound&&completedDelays>=3&&playerZ<=-535f){
             gibletFound=true;
+            gibletFoundAt=now;
             show("GIBLET: Por aqui! Rápido, antes que ele alcance você!");
         }
     }
@@ -75,10 +77,10 @@ final class FactoryStory {
         return true;
     }
 
-    void reset(){startedAt=SystemClock.elapsedRealtime();lastTick=startedAt;eventUntil=0L;event="";chaseDistance=17f;completedDelays=0;chaseStarted=false;gibletFound=false;nearCatchWarned=false;}
+    void reset(){startedAt=SystemClock.elapsedRealtime();lastTick=startedAt;eventUntil=0L;event="";chaseDistance=17f;completedDelays=0;chaseStarted=false;gibletFound=false;nearCatchWarned=false;gibletFoundAt=0L;}
 
     boolean isChaseStarted(){return chaseStarted;}
-    boolean isCutsceneActive(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t<16000L;}
+    boolean isCutsceneActive(){long now=SystemClock.elapsedRealtime(),t=now-startedAt;return (!gibletFound&&t<16000L)||(gibletFound&&now-gibletFoundAt<3200L);}
     boolean isDoctorVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)<8200L;}
     boolean isDoctorSignalLost(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t>=8200L&&t<16000L;}
     boolean isPrototypeRevealVisible(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t>=9800L&&t<16000L;}
