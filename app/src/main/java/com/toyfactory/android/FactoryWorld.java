@@ -381,6 +381,13 @@ final class FactoryWorld {
                 }
             }
             if(Math.abs(Math.abs(x)-34f)<.42f && Math.abs(z-center)<35f) return false;
+            // Cargo crates on the opposite side are solid; keep their stack footprint collidable.
+            float storageSide=sector%2==0?1f:-1f;
+            for(int row=0;row<2;row++) for(int col=0;col<3;col++) {
+                float bx=storageSide*28f+(col-1)*2f;
+                float bz=center+(row*4.2f-2f);
+                if(Math.abs(x-bx)<.98f && Math.abs(z-bz)<.98f) return false;
+            }
             return true;
         }
         return false;
