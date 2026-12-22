@@ -256,6 +256,7 @@ final class FactoryWorld {
     }
 
     static boolean isWalkable(float x,float z) {
+        if(z>-5.0f && z<=4.35f) return Math.abs(x)<3.75f;
         if(z>=-9.0f && z<=-5.0f) return Math.abs(x)<3.8f;
         if(z>-13.2f && z<-9.0f) return x>1.7f && x<4.8f;
         if(z<=-13.2f && z>-30.5f) return Math.abs(x)<3.3f;
