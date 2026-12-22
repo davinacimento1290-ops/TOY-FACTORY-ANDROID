@@ -96,8 +96,9 @@ def machine_hall(prefix, cx, cy, w, d, height, mats, machine_count=4):
     wall_y(prefix+"_EastWingA",cx+w/2,cy-(gap/2+side_len_y/2),side_len_y,height,0,wall)
     wall_y(prefix+"_EastWingB",cx+w/2,cy+(gap/2+side_len_y/2),side_len_y,height,0,wall)
     # High clerestory windows, structural grid and roof.
-    for xx in (cx-w/2+4,cx,cx+w/2-4):
-        pillar(prefix+"_Frame_"+str(xx),xx,cy,height,steel,trim)
+    for xx in (cx-w/2+4,cx+w/2-4):
+        for yy in (cy-d/2+5,cy+d/2-5):
+            pillar(prefix+"_Frame_"+str(xx)+"_"+str(yy),xx,yy,height,steel,trim)
     for yy in (cy-d/2+5,cy+d/2-5):
         beam(prefix+"_RoofGirder_"+str(yy),(cx-w/2+2,yy,height),(cx+w/2-2,yy,height),0.55,steel)
     block(prefix+"_Roof",(cx,cy,height+0.25),(w+1,d+1,0.55),dark,0.05)
@@ -105,10 +106,12 @@ def machine_hall(prefix, cx, cy, w, d, height, mats, machine_count=4):
         window_strip_x(prefix+"_Clerestory_"+str(xx),xx,cy+d/2-0.45,w/3,height-3,glass,steel)
     # Large static production equipment; kept away from door openings.
     for i in range(machine_count):
-        xx = cx - (machine_count-1)*10/2 + i*10
-        block(prefix+"_Machine_"+str(i),(xx,cy,1.9),(5.4,8.0,3.8),dark,0.15)
-        block(prefix+"_Machine_Fascia_"+str(i),(xx,cy-4.08,2.1),(4.7,0.16,1.5),steel,0.04)
-        block(prefix+"_Machine_Light_"+str(i),(xx,cy-4.19,3.2),(1.5,0.08,0.18),glow,0.02)
+        xx = cx - (machine_count-1)*9/2 + i*9
+        yy = cy + (d/2-17) if i % 2 == 0 else cy - (d/2-17)
+        block(prefix+"_Machine_"+str(i),(xx,yy,1.9),(5.4,6.5,3.8),dark,0.15)
+        front_y = yy - 3.33
+        block(prefix+"_Machine_Fascia_"+str(i),(xx,front_y,2.1),(4.7,0.16,1.5),steel,0.04)
+        block(prefix+"_Machine_Light_"+str(i),(xx,front_y-0.11,3.2),(1.5,0.08,0.18),glow,0.02)
     for xx in (cx-w/2+5,cx+w/2-5):
         lamp(prefix+"_CeilingLamp_"+str(xx),xx,cy,height-0.25,steel,glow)
 
