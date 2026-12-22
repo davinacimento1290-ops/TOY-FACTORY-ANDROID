@@ -11,7 +11,7 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  @Override public void onDrawFrame(GL10 g){update();GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT|GLES30.GL_DEPTH_BUFFER_BIT);float lx=cx+(float)Math.sin(yaw)*(float)Math.cos(pitch),ly=cy+(float)Math.sin(pitch),lz=cz-(float)Math.cos(yaw)*(float)Math.cos(pitch);Matrix.setLookAtM(view,0,cx,cy,cz,lx,ly,lz,0,1,0);Matrix.multiplyMM(vp,0,proj,0,view,0);GLES30.glUseProgram(program);
  cube(0,-.16f,-.7f,8.2f,.28f,10.5f,.18f,.22f,.24f,1);cube(0,4.05f,-.7f,8.2f,.18f,10.5f,.12f,.15f,.17f,1);cube(-4.05f,2,-.7f,.18f,4.1f,10.5f,.22f,.28f,.29f,1);cube(4.05f,2,-.7f,.18f,4.1f,10.5f,.20f,.25f,.27f,1);cube(0,2,-5.95f,8.2f,4.1f,.18f,.16f,.21f,.23f,1);cube(0,-.16f,18f,8.2f,.28f,30f,.14f,.18f,.20f,1);cube(0,4.05f,18f,8.2f,.18f,30f,.09f,.12f,.14f,1);cube(-4.05f,2,18f,.18f,4.1f,30f,.18f,.23f,.25f,1);cube(4.05f,2,18f,.18f,4.1f,30f,.18f,.23f,.25f,1);
  cube(-1.7f,3.91f,-1,1.45f,.035f,.62f,.62f,.78f,.78f,1);cube(1.5f,3.91f,-3.5f,1.45f,.035f,.62f,.50f,.72f,.76f,1);cube(-1.35f,.62f,-1.45f,2.2f,.22f,3,.42f,.47f,.49f,1);cube(-1.35f,.82f,-1.55f,1.95f,.16f,2.45f,.68f,.73f,.72f,1);cube(-1.35f,1.04f,-2.25f,1.9f,.18f,.62f,.78f,.81f,.78f,1);cube(2.65f,.82f,-2.2f,1,1.55f,1,.28f,.34f,.35f,1);cube(2.65f,1.63f,-2.2f,1.08f,.08f,1.08f,.48f,.58f,.58f,1);
- cube(0,2.55f,-5.78f,2.25f,1.38f,.12f,.035f,.045f,.052f,1);cube(0,2.56f,-5.70f,2.02f,1.15f,.025f,.035f,.20f,.25f,1);cube(0,1.78f,-5.72f,.45f,.08f,.20f,.25f,.30f,.31f,1);
+ cube(0,2.55f,-5.78f,2.25f,1.38f,.12f,.035f,.045f,.052f,1);cube(0,2.56f,-5.70f,2.02f,1.15f,.025f,.035f,.20f,.25f,1);cube(0,1.78f,-5.72f,.45f,.08f,.20f,.25f,.30f,.31f,1);if(story.isDoctorVisible())drawDoctorTransmission();
  if(!puzzles.isSolved())cube(3.28f,1.55f,-5.78f,1.1f,3,.10f,.12f,.17f,.18f,1);else{cube(3.28f,1.55f,-5.78f,.12f,3,.10f,.12f,.17f,.18f,1);cube(2.62f,1.55f,-5.69f,.18f,.55f,.16f,.10f,.72f,.38f,1);}
  cube(2.62f,1.55f,-5.69f,.18f,.55f,.16f,puzzles.isSolved()?.10f:.38f,.16f,.12f,1);cube(-3.45f,1.15f,-3,.24f,2,.25f,.28f,.33f,.34f,1);cube(-3.45f,2.25f,-3,.32f,.08f,.34f,.55f,.62f,.62f,1);
  // Physical machinery props for the first factory control room.
@@ -51,6 +51,15 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  if(puzzles.isActive()&&puzzles.getStage()==0){float px=hx,py=hy,pz=hz;for(int n=0;n<completedCircuitCount;n++){drawCable(px,py,pz,completedCircuit[n][0],completedCircuit[n][1],completedCircuit[n][2]);px=completedCircuit[n][0];py=completedCircuit[n][1];pz=completedCircuit[n][2];}}
  if(cableVisible&&SystemClock.elapsedRealtime()<cableUntil)drawCable(hx,hy,hz,cableX,cableY,cableZ);
  if(puzzles.isSolved()){cube(3.25f,0,-10.4f,2.4f,.25f,9,.10f,.13f,.15f,1);cube(2.05f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(4.45f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(3.25f,4,-10.4f,2.4f,.18f,9,.07f,.09f,.11f,1);cube(3.25f,3.9f,-9.4f,1.4f,.04f,.4f,.15f,.65f,.7f,1);FactoryWorld.draw(this,SystemClock.elapsedRealtime(),cz);}if(story.isPrototypeVisible())drawPrototype(story.getPrototypeZ(cz),SystemClock.elapsedRealtime());if(story.isGibletFound())drawGiblet(SystemClock.elapsedRealtime());
+ }
+ private void drawDoctorTransmission(){
+  cube(0,2.52f,-5.665f,.72f,.64f,.055f,.68f,.70f,.66f,1);
+  cube(0,2.84f,-5.655f,.42f,.42f,.06f,.64f,.62f,.54f,1);
+  cube(-.08f,2.87f,-5.615f,.12f,.08f,.04f,.08f,.10f,.12f,1);
+  cube(.12f,2.87f,-5.615f,.12f,.08f,.04f,.08f,.10f,.12f,1);
+  cube(0,2.22f,-5.64f,1.12f,.34f,.08f,.76f,.78f,.72f,1);
+  cube(-.48f,2.18f,-5.60f,.16f,.55f,.08f,.55f,.58f,.56f,1);
+  cube(.48f,2.18f,-5.60f,.16f,.55f,.08f,.55f,.58f,.56f,1);
  }
  private void drawPrototype(float z,long now){
   float t=now*.001f;float x=cx+(float)Math.sin(t*2.1f)*.34f;float swing=(float)Math.sin(t*8f)*.28f;
