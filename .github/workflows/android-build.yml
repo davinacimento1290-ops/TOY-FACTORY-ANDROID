@@ -40,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender libegl1 libgl1 libxrender1 libxi6 libxfixes3 libxkbcommon0 libsm6
-      - name: Render original 3D mascot
+      - name: Render original 3D mascot and factory assets
         run: |
           LIBGL_ALWAYS_SOFTWARE=1 blender --background --python Blender/Scripts/build_menu_mascot.py
           LIBGL_ALWAYS_SOFTWARE=1 blender --background --python Blender/Scripts/build_factory_assets.py
@@ -50,6 +50,8 @@ jobs:
           test -s app/src/main/assets/factory_fan.obj
           test -s app/src/main/assets/factory_prop_manifest.json
           test "$(find app/src/main/assets -maxdepth 1 -name 'factory_prop_*.obj' | wc -l)" -eq 80
+          # The committed WebP is the Android drawable. The PNG is only a CI render check.
+          rm -f app/src/main/res/drawable-nodpi/menu_mascot.png
       - name: Configure Android SDK
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
