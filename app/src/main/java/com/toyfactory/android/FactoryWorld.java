@@ -234,7 +234,7 @@ final class FactoryWorld {
                 g.cube(13f,1.1f,center-28f,2.6f,2.4f,1.4f,.22f,.29f,.31f,1);
                 g.cubeRotated(13f,2.5f,center-28f,.18f,.72f,.18f,chaseSteps>2?72f:0f,.82f,.55f,.14f,1);
                 g.cube(13f,2.9f,center-28f,.44f,.18f,.44f,.86f,.69f,.22f,1);
-                if(chaseSteps>=3)g.cube(0,6.2f,center-32f,70f,12f,.55f,.23f,.31f,.34f,1);
+                if(chaseSteps>=3)g.cube(0,6.2f,center-16f,70f,12f,.55f,.23f,.31f,.34f,1);
             }else if(sector==5){
                 g.cube(0,.65f,center,25f,1.3f,20f,.13f,.18f,.20f,1);
                 for(int target=0;target<8;target++){float x=-28f+(target%4)*18f,z=center-24f+(target/4)*42f;g.cube(x,2.0f,z,2.4f,4.0f,2.4f,.30f,.38f,.41f,1);g.cube(x,4.25f,z,1.25f,.22f,.25f,.12f,.62f,.85f,1);}
