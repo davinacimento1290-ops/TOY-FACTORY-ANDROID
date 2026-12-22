@@ -1,45 +1,55 @@
-name: Blender Exploration Map Build
+name: Blender District Asset Build
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "Blender/Scripts/build_exploration_map.py"
+      - "Blender/Scripts/district_builder.py"
+      - "Blender/Scripts/build_*_district.py"
       - ".github/workflows/blender-build.yml"
 
 permissions:
   contents: read
 
 jobs:
-  build-exploration-map:
+  build-districts:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Install Blender
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
-
-      - name: Generate exploration-only map
+      - name: Generate all district assets
         run: |
           mkdir -p Exports
-          blender --background --python Blender/Scripts/build_exploration_map.py
-
-      - name: Verify exported map files
+          for script in \
+            Blender/Scripts/build_medical_district.py \
+            Blender/Scripts/build_power_district.py \
+            Blender/Scripts/build_production_district.py \
+            Blender/Scripts/build_research_district.py \
+            Blender/Scripts/build_transport_district.py \
+            Blender/Scripts/build_archive_district.py
+          do
+            blender --background --python "$script"
+          done
+      - name: Verify all exports
         run: |
-          test -s Exports/ToyFactory_Exploration_Map.blend
-          test -s Exports/ToyFactory_Exploration_Map.glb
-          ls -lh Exports/ToyFactory_Exploration_Map.*
-
-      - name: Upload exploration map
+          set -e
+          for district in Medical Power Production Research Transport Archive
+          do
+            test -s "Exports/ToyFactory_District_\${district}.blend"
+            test -s "Exports/ToyFactory_District_\${district}.glb"
+          done
+          ls -lh Exports/ToyFactory_District_*
+      - name: Upload district assets
         uses: actions/upload-artifact@v4
         with:
-          name: toy-factory-exploration-map
+          name: toy-factory-district-assets
           path: |
-            Exports/ToyFactory_Exploration_Map.blend
-            Exports/ToyFactory_Exploration_Map.glb
+            Exports/ToyFactory_District_*.blend
+            Exports/ToyFactory_District_*.glb
           if-no-files-found: error
           retention-days: 14
