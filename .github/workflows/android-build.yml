@@ -6,6 +6,7 @@ on:
       - "app/**"
       - "Blender/Scripts/build_menu_mascot.py"
       - "Blender/Scripts/build_factory_assets.py"
+      - "Blender/Scripts/build_80_models.py"
       - "build.gradle"
       - "settings.gradle"
       - "gradle.properties"
@@ -43,9 +44,12 @@ jobs:
         run: |
           blender --background --python Blender/Scripts/build_menu_mascot.py
           blender --background --python Blender/Scripts/build_factory_assets.py
+          blender --background --python Blender/Scripts/build_80_models.py
           test -s app/src/main/res/drawable-nodpi/menu_mascot.png
           test -s app/src/main/assets/factory_machine.obj
           test -s app/src/main/assets/factory_fan.obj
+          test -s app/src/main/assets/factory_prop_manifest.json
+          test "$(find app/src/main/assets -maxdepth 1 -name 'factory_prop_*.obj' | wc -l)" -eq 80
       - uses: android-actions/setup-android@v3
       - name: Install Android platform
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
