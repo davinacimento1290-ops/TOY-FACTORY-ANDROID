@@ -61,6 +61,8 @@ public final class GameSurfaceView extends GLSurfaceView {
                 if (x > w * .70f && y < getHeight() * .68f) renderer.fireGrab();
                 else if (x > w * .70f && y > getHeight() * .72f) renderer.interact();
                 else if (x < w * .24f && y < getHeight() * .18f) renderer.cycleTool();
+                else if (x < w * .24f && y < getHeight() * .32f) renderer.toggleWhiteStar();
+                else if (x < w * .24f && y < getHeight() * .46f) renderer.togglePurpleStar();
             }
             return true;
         }
