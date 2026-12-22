@@ -121,7 +121,7 @@ def office_block(prefix, cx, cy, w, d, floors, mats):
         z = f*floor_h
         block(prefix+"_FloorSlab_"+str(f),(cx,cy,z+0.18),(w,d,0.35),concrete,0.04)
         # Perimeter facade is segmented, leaving repeated glazing bands.
-        wall_x(prefix+"_FacadeFront_"+str(f),cx,cy-d/2,w,total_h if f==floors-1 else floor_h,z,wall,0.55)
+        wall_x(prefix+"_FacadeFront_"+str(f),cx,cy-d/2,w,floor_h,z,wall,0.55)
         wall_x(prefix+"_FacadeBack_"+str(f),cx,cy+d/2,w,total_h if f==floors-1 else floor_h,z,wall,0.55)
         wall_y(prefix+"_FacadeLeft_"+str(f),cx-w/2,cy,d,total_h if f==floors-1 else floor_h,z,wall,0.55)
         wall_y(prefix+"_FacadeRight_"+str(f),cx+w/2,cy,d,total_h if f==floors-1 else floor_h,z,wall,0.55)
