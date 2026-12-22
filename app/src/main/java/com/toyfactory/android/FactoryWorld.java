@@ -284,26 +284,29 @@ final class FactoryWorld {
                     g.cubeRotated(x,1.2f,z,2.2f,.16f,.16f,spin,.70f,.54f,.30f,1);
                 }
             }else if(sector==7){
-                // Waste-water treatment: settling tanks, pipe galleries and filtration bays.
-                for(int tank=0;tank<6;tank++){float x=(tank%2==0?-24f:24f),z=center-25f+(tank/2)*20f;g.cube(x,2.1f,z,8f,4.2f,8f,.22f,.29f,.31f,1);g.cube(x,4.25f,z,7.2f,.18f,7.2f,.42f,.49f,.50f,1);g.cube(x,5.0f,z,1.2f,.9f,1.2f,.48f,.57f,.58f,1);}
-                for(int pipe=0;pipe<5;pipe++)g.cube(-30f+pipe*15f,6.2f,center, .24f,.24f,68f,.36f,.45f,.48f,1);
+                // Logistics: loading docks, freight rails and cargo transfer platforms.
+                for(int rail=-1;rail<=1;rail+=2){g.cube(rail*5f,.18f,center,.28f,.30f,70f,.48f,.53f,.54f,1);}
+                for(int dock=0;dock<5;dock++){float x=-28f+dock*14f;g.cube(x,2.0f,center-22f,8f,4f,10f,.20f,.27f,.30f,1);g.cube(x,4.1f,center-22f,7.2f,.18f,9.2f,.40f,.47f,.48f,1);g.cube(x,1.0f,center+18f,5f,2f,5f,.34f,.28f,.19f,1);}
+                g.cube(0,2.4f,center+27f,20f,4.8f,8f,.12f,.18f,.21f,1);
             }else if(sector==8){
-                // Cold-storage vault: insulated chambers and sealed access vestibules.
-                for(int bay=0;bay<4;bay++){float x=-27f+bay*18f,z=center-18f;g.cube(x,3.2f,z,14f,6.4f,24f,.18f,.24f,.28f,1);g.cube(x,5.9f,z,12.5f,.18f,21f,.32f,.42f,.47f,1);g.cube(x,2.0f,z-12.15f,3.6f,3.6f,.16f,.12f,.58f,.68f,1);}
-                g.cube(0,1.4f,center+20f,12f,2.8f,8f,.22f,.29f,.32f,1);
+                // Underground research: isolated observation chambers and specimen pods.
+                for(int pod=0;pod<6;pod++){float x=(pod%2==0?-24f:24f),z=center-25f+(pod/2)*22f;g.cube(x,3.4f,z,7f,6.8f,7f,.10f,.25f,.30f,1);g.cube(x,3.4f,z-3.65f,5.5f,5.4f,.16f,.12f,.52f,.60f,1);g.cube(x,6.9f,z,7.5f,.28f,7.5f,.34f,.42f,.44f,1);}
+                g.cube(0,1.5f,center+20f,14f,3f,9f,.18f,.24f,.28f,1);
             }else if(sector==9){
-                // Prototype containment wing: observation cells around a secure spine.
-                for(int cell=0;cell<5;cell++){float x=-30f+cell*15f;g.cube(x,3.2f,center-18f,10f,6.4f,18f,.13f,.20f,.23f,1);g.cube(x,3.0f,center-8.8f,7.8f,4.4f,.12f,.12f,.48f,.53f,1);g.cube(x,6.4f,center-18f,10f,.18f,18f,.32f,.39f,.42f,1);}
-                g.cube(0,1.8f,center+18f,15f,3.6f,9f,.18f,.26f,.29f,1);
+                // Medical archive: records cabinets, examination beds and sealed wards.
+                for(int cabinet=0;cabinet<6;cabinet++){float x=-30f+cabinet*12f;g.cube(x,2.2f,center-18f,5f,4.4f,2f,.32f,.39f,.40f,1);g.cube(x,4.45f,center-18f,4.6f,.12f,1.8f,.55f,.40f,.22f,1);}
+                for(int bed=0;bed<3;bed++){float x=-18f+bed*18f;g.cube(x,.72f,center+12f,3.4f,.28f,7f,.72f,.75f,.72f,1);g.cube(x,1.35f,center+9f,3.4f,1.0f,.25f,.38f,.43f,.45f,1);}
             }else if(sector==10){
-                // Robotics maintenance: articulated service gantries and charging docks.
-                for(int arm=0;arm<6;arm++){float x=-30f+arm*12f,z=center-20f+(arm%2)*34f;g.cube(x,4.0f,z,1.0f,8f,1.0f,.36f,.42f,.44f,1);g.cube(x,7.8f,z,7f,.30f,1.0f,.48f,.53f,.54f,1);g.cube(x+2.4f,6.8f,z,2.2f,1.8f,.8f,.18f,.35f,.39f,1);g.cube(x,1.0f,z,4.5f,2f,5f,.18f,.24f,.27f,1);}
+                // Industrial core: heat exchangers, turbine housings and control dais.
+                for(int furnace=0;furnace<4;furnace++){float x=-24f+furnace*16f;g.cube(x,4.5f,center-20f,8f,9f,10f,.07f,.10f,.12f,1);g.cube(x,4.5f,center-14.8f,4f,4.5f,.18f,.72f,.20f,.08f,1);g.cube(x,10f,center-20f,2.4f,2f,2.4f,.34f,.40f,.42f,1);}
+                g.cube(0,1.2f,center+20f,24f,2.4f,10f,.17f,.22f,.24f,1);
             }else if(sector==11){
-                // Deep logistics terminal: loading docks, cargo lifts and archive intake.
-                for(int dock=0;dock<5;dock++){float x=-30f+dock*15f;g.cube(x,2.5f,center-22f,11f,5f,12f,.20f,.27f,.30f,1);g.cube(x,5.1f,center-22f,10f,.20f,11f,.40f,.47f,.48f,1);g.cube(x,1.0f,center+18f,8f,2f,8f,.34f,.28f,.19f,1);}
-                g.cube(0,4.0f,center+30f,22f,8f,1f,.12f,.18f,.21f,1);
+                // Prototype facility: containment cells around a restricted central spine.
+                for(int cell=0;cell<5;cell++){float x=-30f+cell*15f;g.cube(x,4f,center-20f,10f,8f,18f,.09f,.14f,.17f,1);g.cube(x,4f,center-10.6f,7.5f,5.6f,.16f,.12f,.38f,.44f,1);g.cube(x,8.3f,center-20f,10.4f,.22f,18.4f,.31f,.38f,.40f,1);}
+                g.cube(0,6f,center+20f,34f,12f,1f,.11f,.16f,.18f,1);
             }
             FactorySectorSet.draw(g,sector,center,t,spin,pulse,chaseSteps);
+            g.drawSectorArchitecture(sector,center);
         }
         // Eighty separately modeled Blender props, placed across twelve connected districts.
         for(int id=0;id<80;id++){
@@ -358,12 +361,43 @@ final class FactoryWorld {
         if(z<=-57.5f && z>-60.0f) return Math.abs(x)<2.9f;
         if(z<=-60.0f && z>-79.2f) return Math.abs(x)<7.5f;
         if(z<=-79.2f && z>-81.2f) return Math.abs(x)<2.3f;
-        if(z<=-81.2f && z>=-1040f){
+        if(z<=-81.2f && z>=-1040f) {
+            if(Math.abs(x)>36.0f) return false;
             float offset=(-z-80f)%80f;
-            if(offset<1.2f||offset>78.8f)return Math.abs(x)<7.5f;
-            return Math.abs(x)<36f;
+            if(offset<1.2f || offset>78.8f) return Math.abs(x)<7.5f;
+            int sector=Math.max(0,Math.min(11,(int)Math.floor((-z-80f)/80f)));
+            float center=-120f-sector*80f;
+            float doorZ=center+8f;
+            // The two side-room partitions have one real doorway each.
+            if(Math.abs(Math.abs(x)-19f)<.42f && Math.abs(z-doorZ)>2.55f) return false;
+            if((Math.abs(z-(center-3f))<.42f || Math.abs(z-(center+19f))<.42f)
+                    && Math.abs(x)>19f && Math.abs(x)<37f) return false;
+            // Keep the player out of the large machine housings and support columns.
+            for(int side=-1;side<=1;side+=2) {
+                for(int machine=0;machine<3;machine++) {
+                    float mx=side*(18f+machine*8f);
+                    float mz=center-17f+machine*17f;
+                    if(Math.abs(x-mx)<3.0f && Math.abs(z-mz)<3.35f) return false;
+                }
+            }
+            if(Math.abs(Math.abs(x)-34f)<.42f && Math.abs(z-center)<35f) return false;
+            return true;
         }
         return false;
+    }
+
+    /** Camera floor offset for the Blender-built nine-step service stairs and landing. */
+    static float floorHeight(float x,float z) {
+        if(z>-81.2f || z<-1040f) return 0f;
+        int sector=Math.max(0,Math.min(11,(int)Math.floor((-z-80f)/80f)));
+        float center=-120f-sector*80f;
+        float side=sector%2==0?-1f:1f;
+        float localZ=z-(center+8.5f);
+        if(Math.abs(x-side*28f)<=2.30f && localZ>=0f && localZ<=7.92f)
+            return Math.max(0f,Math.min(2.4f,localZ/7.92f*2.4f));
+        if(Math.abs(x-side*28f)<=2.80f && z>=center+16.0f && z<=center+19.4f)
+            return 2.4f;
+        return 0f;
     }
 
     private static void room(GameRenderer g,float x,float z,float width,float depth,float r,float gr,float b,boolean left){
