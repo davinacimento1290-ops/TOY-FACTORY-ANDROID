@@ -55,11 +55,17 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  public void cycleTool(){equippedTool=(equippedTool+1)%5;show("GRABPACK: "+getToolName());}
  public int getEquippedTool(){return equippedTool;}
  public String getToolName(){String[] names={"MÃO AMARELA / BATERIAS","MÃO DE PRESSÃO","MÃO DE GELO","MÃO DE FOGO","MÃO ELÉTRICA"};return names[equippedTool];}
+ private int findAimTarget(){
+  if(!puzzles.isActive())return -1;
+  float fx=(float)Math.sin(yaw)*(float)Math.cos(pitch),fy=(float)Math.sin(pitch),fz=-(float)Math.cos(yaw)*(float)Math.cos(pitch);
+  int best=-1;float nearest=99f;
+  for(int i=0;i<puzzles.getOptionCount();i++){float[] q=targetPosition(puzzles.getStage(),i);float dx=q[0]-cx,dy=q[1]-cy,dz=q[2]-cz;float along=dx*fx+dy*fy+dz*fz;if(along<=.25f||along>9f)continue;float d2=dx*dx+dy*dy+dz*dz;float side2=Math.max(0f,d2-along*along);if(side2<.20f&&along<nearest){best=i;nearest=along;}}
+  return best;
+ }
+ public String getAimHint(){int i=findAimTarget();if(i<0)return puzzles.isActive()?"MIRE PARA UM MECANISMO":"ENCONTRE O PAINEL DE CONTROLE";return "ALVO: "+puzzles.getOptionLabel(i)+"  •  DISPARAR MÃO";}
  public void fireGrab(){
   if(!puzzles.isActive()){show("Aproxime-se do painel de controle e interaja.");return;}
-  float fx=(float)Math.sin(yaw)*(float)Math.cos(pitch),fy=(float)Math.sin(pitch),fz=-(float)Math.cos(yaw)*(float)Math.cos(pitch);
-  int count=puzzles.getOptionCount(),best=-1;float bestDistance=99f;
-  for(int i=0;i<count;i++){float[] q=targetPosition(puzzles.getStage(),i);float dx=q[0]-cx,dy=q[1]-cy,dz=q[2]-cz;float d=(float)Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>9.0f||d<.2f)continue;float dot=(dx*fx+dy*fy+dz*fz)/d;if(dot>.965f&&d<bestDistance){best=i;bestDistance=d;}}
+  int best=findAimTarget();
   if(best<0){show("Nenhum encaixe no alcance da mão. Mire diretamente no mecanismo.");return;}
   float[] q=targetPosition(puzzles.getStage(),best);cableX=q[0];cableY=q[1];cableZ=q[2];cableVisible=true;cableUntil=SystemClock.elapsedRealtime()+900;
   int stageBefore=puzzles.getStage();boolean ok=puzzles.interactTarget(best,equippedTool);
