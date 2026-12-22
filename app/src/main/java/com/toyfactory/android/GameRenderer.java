@@ -1,223 +1,31 @@
 package com.toyfactory.android;
-
-import android.opengl.GLES30;
-import android.opengl.GLSurfaceView;
-import android.opengl.Matrix;
-import android.os.SystemClock;
-
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
-
-import javax.microedition.khronos.egl.EGLConfig;
-import javax.microedition.khronos.opengles.GL10;
-
-public final class GameRenderer implements GLSurfaceView.Renderer {
-    private static final String VERTEX_SHADER =
-            "#version 300 es\n" +
-            "in vec3 aPosition; in vec3 aNormal;\n" +
-            "uniform mat4 uMvp; uniform mat4 uModel;\n" +
-            "out vec3 vNormal;\n" +
-            "void main(){ gl_Position=uMvp*vec4(aPosition,1.0); vNormal=mat3(uModel)*aNormal; }";
-    private static final String FRAGMENT_SHADER =
-            "#version 300 es\n" +
-            "precision mediump float; in vec3 vNormal; uniform vec4 uColor; out vec4 fragColor;\n" +
-            "void main(){ float light=0.48+0.52*max(dot(normalize(vNormal),normalize(vec3(-0.35,0.85,0.4))),0.0); fragColor=vec4(uColor.rgb*light,uColor.a); }";
-
-    private final float[] projection = new float[16];
-    private final float[] view = new float[16];
-    private final float[] viewProjection = new float[16];
-    private final float[] model = new float[16];
-    private final float[] mvp = new float[16];
-    private FloatBuffer vertexBuffer;
-    private int program;
-    private int positionHandle, normalHandle, mvpHandle, modelHandle, colorHandle;
-    private int width = 1, height = 1;
-    private volatile float moveX, moveY, yaw, pitch;
-    private float cameraX = 0f, cameraY = 1.62f, cameraZ = 3.3f;
-    private long startTime;
-    private volatile String eventMessage = "";
-    private volatile long eventUntil;
-
-    public GameRenderer() {
-        vertexBuffer = ByteBuffer.allocateDirect(CUBE.length * 4)
-                .order(ByteOrder.nativeOrder()).asFloatBuffer();
-        vertexBuffer.put(CUBE).position(0);
-    }
-
-    @Override public void onSurfaceCreated(GL10 gl, EGLConfig config) {
-        program = createProgram(VERTEX_SHADER, FRAGMENT_SHADER);
-        positionHandle = GLES30.glGetAttribLocation(program, "aPosition");
-        normalHandle = GLES30.glGetAttribLocation(program, "aNormal");
-        mvpHandle = GLES30.glGetUniformLocation(program, "uMvp");
-        modelHandle = GLES30.glGetUniformLocation(program, "uModel");
-        colorHandle = GLES30.glGetUniformLocation(program, "uColor");
-        GLES30.glEnable(GLES30.GL_DEPTH_TEST);
-        GLES30.glClearColor(0.018f, 0.026f, 0.035f, 1f);
-        startTime = SystemClock.elapsedRealtime();
-    }
-
-    @Override public void onSurfaceChanged(GL10 gl, int w, int h) {
-        width = Math.max(1, w);
-        height = Math.max(1, h);
-        GLES30.glViewport(0, 0, width, height);
-        Matrix.perspectiveM(projection, 0, 68f, (float) width / height, 0.08f, 80f);
-    }
-
-    @Override public void onDrawFrame(GL10 gl) {
-        updateCamera();
-        GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT | GLES30.GL_DEPTH_BUFFER_BIT);
-        float lookX = cameraX + (float) Math.sin(yaw) * (float) Math.cos(pitch);
-        float lookY = cameraY + (float) Math.sin(pitch);
-        float lookZ = cameraZ - (float) Math.cos(yaw) * (float) Math.cos(pitch);
-        Matrix.setLookAtM(view, 0, cameraX, cameraY, cameraZ,
-                lookX, lookY, lookZ, 0f, 1f, 0f);
-        Matrix.multiplyMM(viewProjection, 0, projection, 0, view, 0);
-        GLES30.glUseProgram(program);
-
-        // Medical room shell
-        cube(0f, -0.16f, -0.7f, 8.2f, 0.28f, 10.5f, 0.18f, 0.22f, 0.24f, 1f);
-        cube(0f, 4.05f, -0.7f, 8.2f, 0.18f, 10.5f, 0.12f, 0.15f, 0.17f, 1f);
-        cube(-4.05f, 2f, -0.7f, 0.18f, 4.1f, 10.5f, 0.22f, 0.28f, 0.29f, 1f);
-        cube(4.05f, 2f, -0.7f, 0.18f, 4.1f, 10.5f, 0.20f, 0.25f, 0.27f, 1f);
-        cube(0f, 2f, -5.95f, 8.2f, 4.1f, 0.18f, 0.16f, 0.21f, 0.23f, 1f);
-
-        // Ceiling fixtures and cold clinical lighting panels
-        cube(-1.7f, 3.91f, -1.0f, 1.45f, 0.035f, 0.62f, 0.62f, 0.78f, 0.78f, 1f);
-        cube(1.5f, 3.91f, -3.5f, 1.45f, 0.035f, 0.62f, 0.50f, 0.72f, 0.76f, 1f);
-
-        // Bed, cabinet and medical equipment
-        cube(-1.35f, 0.62f, -1.45f, 2.2f, 0.22f, 3.0f, 0.42f, 0.47f, 0.49f, 1f);
-        cube(-1.35f, 0.82f, -1.55f, 1.95f, 0.16f, 2.45f, 0.68f, 0.73f, 0.72f, 1f);
-        cube(-1.35f, 1.04f, -2.25f, 1.9f, 0.18f, 0.62f, 0.78f, 0.81f, 0.78f, 1f);
-        cube(2.65f, 0.82f, -2.2f, 1.0f, 1.55f, 1.0f, 0.28f, 0.34f, 0.35f, 1f);
-        cube(2.65f, 1.63f, -2.2f, 1.08f, 0.08f, 1.08f, 0.48f, 0.58f, 0.58f, 1f);
-
-        // Television on the far wall; emissive-looking blue screen
-        cube(0f, 2.55f, -5.78f, 2.25f, 1.38f, 0.12f, 0.035f, 0.045f, 0.052f, 1f);
-        cube(0f, 2.56f, -5.70f, 2.02f, 1.15f, 0.025f, 0.035f, 0.20f, 0.25f, 1f);
-        cube(0f, 1.78f, -5.72f, 0.45f, 0.08f, 0.20f, 0.25f, 0.30f, 0.31f, 1f);
-
-        // Exit door and its unpowered access panel
-        cube(3.28f, 1.55f, -5.78f, 1.1f, 3.0f, 0.10f, 0.12f, 0.17f, 0.18f, 1f);
-        cube(2.62f, 1.55f, -5.69f, 0.18f, 0.55f, 0.16f, 0.38f, 0.16f, 0.12f, 1f);
-
-        // Small environmental details
-        cube(-3.45f, 1.15f, -3.0f, 0.24f, 2.0f, 0.25f, 0.28f, 0.33f, 0.34f, 1f);
-        cube(-3.45f, 2.25f, -3.0f, 0.32f, 0.08f, 0.34f, 0.55f, 0.62f, 0.62f, 1f);
-    }
-
-    private void updateCamera() {
-        float speed = 2.15f / 60f;
-        float dx = ((float) Math.sin(yaw) * moveY + (float) Math.cos(yaw) * moveX) * speed;
-        float dz = (-(float) Math.cos(yaw) * moveY + (float) Math.sin(yaw) * moveX) * speed;
-        cameraX = clamp(cameraX + dx, -3.55f, 3.55f);
-        cameraZ = clamp(cameraZ + dz, -5.25f, 4.35f);
-        pitch = clamp(pitch, -0.72f, 0.72f);
-    }
-
-    public void setMovement(float x, float y) { moveX = x; moveY = y; }
-    public void addLook(float dx, float dy) { yaw += dx; pitch = clamp(pitch - dy, -0.72f, 0.72f); }
-
-    public void interact() {
-        float tvDistance = (float) Math.sqrt(cameraX * cameraX + (cameraZ + 5.2f) * (cameraZ + 5.2f));
-        if (tvDistance < 4.8f) {
-            showEvent("A transmissão terminou. A tela exibe apenas estática.");
-        } else {
-            showEvent("A porta está trancada. O painel de acesso está sem energia.");
-        }
-    }
-
-    private void showEvent(String message) {
-        eventMessage = message;
-        eventUntil = SystemClock.elapsedRealtime() + 3500L;
-    }
-
-    public String getSubtitle() {
-        long elapsed = (SystemClock.elapsedRealtime() - startTime) / 1000L;
-        if (elapsed >= 3 && elapsed < 10) return "O MÉDICO: Se está me ouvindo, mantenha a calma. A ala foi isolada.";
-        if (elapsed >= 10 && elapsed < 14) return "O MÉDICO: Encontre uma maneira de se curar. Não confie no sistema.";
-        if (SystemClock.elapsedRealtime() < eventUntil) return eventMessage;
-        return "";
-    }
-
-    public String getObjective() {
-        long elapsed = (SystemClock.elapsedRealtime() - startTime) / 1000L;
-        return elapsed >= 10 && elapsed < 16 ? "ENCONTRE UMA MANEIRA DE SE CURAR" : "";
-    }
-
-    private void cube(float x, float y, float z, float sx, float sy, float sz,
-                      float r, float g, float b, float a) {
-        Matrix.setIdentityM(model, 0);
-        Matrix.translateM(model, 0, x, y, z);
-        Matrix.scaleM(model, 0, sx, sy, sz);
-        Matrix.multiplyMM(mvp, 0, viewProjection, 0, model, 0);
-        GLES30.glUniformMatrix4fv(mvpHandle, 1, false, mvp, 0);
-        GLES30.glUniformMatrix4fv(modelHandle, 1, false, model, 0);
-        GLES30.glUniform4f(colorHandle, r, g, b, a);
-        vertexBuffer.position(0);
-        GLES30.glEnableVertexAttribArray(positionHandle);
-        GLES30.glEnableVertexAttribArray(normalHandle);
-        vertexBuffer.position(0);
-        GLES30.glVertexAttribPointer(positionHandle, 3, GLES30.GL_FLOAT, false, 24, vertexBuffer);
-        vertexBuffer.position(3);
-        GLES30.glVertexAttribPointer(normalHandle, 3, GLES30.GL_FLOAT, false, 24, vertexBuffer);
-        GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 36);
-    }
-
-    private static int createProgram(String vertex, String fragment) {
-        int vs = compileShader(GLES30.GL_VERTEX_SHADER, vertex);
-        int fs = compileShader(GLES30.GL_FRAGMENT_SHADER, fragment);
-        int p = GLES30.glCreateProgram();
-        GLES30.glAttachShader(p, vs);
-        GLES30.glAttachShader(p, fs);
-        GLES30.glLinkProgram(p);
-        int[] status = new int[1];
-        GLES30.glGetProgramiv(p, GLES30.GL_LINK_STATUS, status, 0);
-        if (status[0] == 0) {
-            String log = GLES30.glGetProgramInfoLog(p);
-            GLES30.glDeleteProgram(p);
-            throw new IllegalStateException("OpenGL link failed: " + log);
-        }
-        GLES30.glDeleteShader(vs);
-        GLES30.glDeleteShader(fs);
-        return p;
-    }
-
-    private static int compileShader(int type, String source) {
-        int shader = GLES30.glCreateShader(type);
-        GLES30.glShaderSource(shader, source);
-        GLES30.glCompileShader(shader);
-        int[] status = new int[1];
-        GLES30.glGetShaderiv(shader, GLES30.GL_COMPILE_STATUS, status, 0);
-        if (status[0] == 0) {
-            String log = GLES30.glGetShaderInfoLog(shader);
-            GLES30.glDeleteShader(shader);
-            throw new IllegalStateException("OpenGL shader failed: " + log);
-        }
-        return shader;
-    }
-
-    private static float clamp(float v, float min, float max) { return Math.max(min, Math.min(max, v)); }
-
-    private static final float[] CUBE = {
-        // Front
-        -0.5f,-0.5f,0.5f, 0,0,1,  0.5f,-0.5f,0.5f, 0,0,1,  0.5f,0.5f,0.5f, 0,0,1,
-        -0.5f,-0.5f,0.5f, 0,0,1,  0.5f,0.5f,0.5f, 0,0,1,  -0.5f,0.5f,0.5f, 0,0,1,
-        // Back
-        0.5f,-0.5f,-0.5f, 0,0,-1, -0.5f,-0.5f,-0.5f, 0,0,-1, -0.5f,0.5f,-0.5f, 0,0,-1,
-        0.5f,-0.5f,-0.5f, 0,0,-1, -0.5f,0.5f,-0.5f, 0,0,-1, 0.5f,0.5f,-0.5f, 0,0,-1,
-        // Left
-        -0.5f,-0.5f,-0.5f, -1,0,0, -0.5f,-0.5f,0.5f, -1,0,0, -0.5f,0.5f,0.5f, -1,0,0,
-        -0.5f,-0.5f,-0.5f, -1,0,0, -0.5f,0.5f,0.5f, -1,0,0, -0.5f,0.5f,-0.5f, -1,0,0,
-        // Right
-        0.5f,-0.5f,0.5f, 1,0,0, 0.5f,-0.5f,-0.5f, 1,0,0, 0.5f,0.5f,-0.5f, 1,0,0,
-        0.5f,-0.5f,0.5f, 1,0,0, 0.5f,0.5f,-0.5f, 1,0,0, 0.5f,0.5f,0.5f, 1,0,0,
-        // Top
-        -0.5f,0.5f,0.5f, 0,1,0, 0.5f,0.5f,0.5f, 0,1,0, 0.5f,0.5f,-0.5f, 0,1,0,
-        -0.5f,0.5f,0.5f, 0,1,0, 0.5f,0.5f,-0.5f, 0,1,0, -0.5f,0.5f,-0.5f, 0,1,0,
-        // Bottom
-        -0.5f,-0.5f,-0.5f, 0,-1,0, 0.5f,-0.5f,-0.5f, 0,-1,0, 0.5f,-0.5f,0.5f, 0,-1,0,
-        -0.5f,-0.5f,-0.5f, 0,-1,0, 0.5f,-0.5f,0.5f, 0,-1,0, -0.5f,-0.5f,0.5f, 0,-1,0
-    };
+import android.content.Context;import android.opengl.GLES30;import android.opengl.GLSurfaceView;import android.opengl.Matrix;import android.os.SystemClock;import java.nio.ByteBuffer;import java.nio.ByteOrder;import java.nio.FloatBuffer;import javax.microedition.khronos.egl.EGLConfig;import javax.microedition.khronos.opengles.GL10;
+public final class GameRenderer implements GLSurfaceView.Renderer{
+ private static final String VS="#version 300 es\nin vec3 aPosition;in vec3 aNormal;uniform mat4 uMvp;uniform mat4 uModel;out vec3 vNormal;void main(){gl_Position=uMvp*vec4(aPosition,1.0);vNormal=mat3(uModel)*aNormal;}";
+ private static final String FS="#version 300 es\nprecision mediump float;in vec3 vNormal;uniform vec4 uColor;out vec4 fragColor;void main(){float l=.48+.52*max(dot(normalize(vNormal),normalize(vec3(-.35,.85,.4))),0.0);fragColor=vec4(uColor.rgb*l,uColor.a);}";
+ private final float[] proj=new float[16],view=new float[16],vp=new float[16],model=new float[16],mvp=new float[16];private final FloatBuffer vb;private final PuzzleEngine puzzles;
+ private int program,pos,norm,mvpLoc,modelLoc,colorLoc;private volatile float mx,my,yaw,pitch;private float cx=0,cy=1.62f,cz=3.3f;private long started,eventUntil;private volatile String event="";
+ public GameRenderer(Context c){puzzles=new PuzzleEngine(c);vb=ByteBuffer.allocateDirect(CUBE.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();vb.put(CUBE).position(0);}
+ @Override public void onSurfaceCreated(GL10 g,EGLConfig c){program=makeProgram(VS,FS);pos=GLES30.glGetAttribLocation(program,"aPosition");norm=GLES30.glGetAttribLocation(program,"aNormal");mvpLoc=GLES30.glGetUniformLocation(program,"uMvp");modelLoc=GLES30.glGetUniformLocation(program,"uModel");colorLoc=GLES30.glGetUniformLocation(program,"uColor");GLES30.glEnable(GLES30.GL_DEPTH_TEST);GLES30.glClearColor(.018f,.026f,.035f,1);started=SystemClock.elapsedRealtime();}
+ @Override public void onSurfaceChanged(GL10 g,int w,int h){GLES30.glViewport(0,0,Math.max(1,w),Math.max(1,h));Matrix.perspectiveM(proj,0,68f,(float)Math.max(1,w)/Math.max(1,h),.08f,100);}
+ @Override public void onDrawFrame(GL10 g){update();GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT|GLES30.GL_DEPTH_BUFFER_BIT);float lx=cx+(float)Math.sin(yaw)*(float)Math.cos(pitch),ly=cy+(float)Math.sin(pitch),lz=cz-(float)Math.cos(yaw)*(float)Math.cos(pitch);Matrix.setLookAtM(view,0,cx,cy,cz,lx,ly,lz,0,1,0);Matrix.multiplyMM(vp,0,proj,0,view,0);GLES30.glUseProgram(program);
+ cube(0,-.16f,-.7f,8.2f,.28f,10.5f,.18f,.22f,.24f,1);cube(0,4.05f,-.7f,8.2f,.18f,10.5f,.12f,.15f,.17f,1);cube(-4.05f,2,-.7f,.18f,4.1f,10.5f,.22f,.28f,.29f,1);cube(4.05f,2,-.7f,.18f,4.1f,10.5f,.20f,.25f,.27f,1);cube(0,2,-5.95f,8.2f,4.1f,.18f,.16f,.21f,.23f,1);
+ cube(-1.7f,3.91f,-1,1.45f,.035f,.62f,.62f,.78f,.78f,1);cube(1.5f,3.91f,-3.5f,1.45f,.035f,.62f,.50f,.72f,.76f,1);cube(-1.35f,.62f,-1.45f,2.2f,.22f,3,.42f,.47f,.49f,1);cube(-1.35f,.82f,-1.55f,1.95f,.16f,2.45f,.68f,.73f,.72f,1);cube(-1.35f,1.04f,-2.25f,1.9f,.18f,.62f,.78f,.81f,.78f,1);cube(2.65f,.82f,-2.2f,1,1.55f,1,.28f,.34f,.35f,1);cube(2.65f,1.63f,-2.2f,1.08f,.08f,1.08f,.48f,.58f,.58f,1);
+ cube(0,2.55f,-5.78f,2.25f,1.38f,.12f,.035f,.045f,.052f,1);cube(0,2.56f,-5.70f,2.02f,1.15f,.025f,.035f,.20f,.25f,1);cube(0,1.78f,-5.72f,.45f,.08f,.20f,.25f,.30f,.31f,1);
+ if(!puzzles.isSolved())cube(3.28f,1.55f,-5.78f,1.1f,3,.10f,.12f,.17f,.18f,1);else{cube(3.28f,1.55f,-5.78f,.12f,3,.10f,.12f,.17f,.18f,1);cube(2.62f,1.55f,-5.69f,.18f,.55f,.16f,.10f,.72f,.38f,1);}
+ cube(2.62f,1.55f,-5.69f,.18f,.55f,.16f,puzzles.isSolved()?.10f:.38f,.16f,.12f,1);cube(-3.45f,1.15f,-3,.24f,2,.25f,.28f,.33f,.34f,1);cube(-3.45f,2.25f,-3,.32f,.08f,.34f,.55f,.62f,.62f,1);
+ if(puzzles.isSolved()){cube(3.25f,0,-10.4f,2.4f,.25f,9,.10f,.13f,.15f,1);cube(2.05f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(4.45f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(3.25f,4,-10.4f,2.4f,.18f,9,.07f,.09f,.11f,1);cube(3.25f,3.9f,-9.4f,1.4f,.04f,.4f,.15f,.65f,.7f,1);}
+ }
+ private void update(){float s=2.15f/60,dx=((float)Math.sin(yaw)*my+(float)Math.cos(yaw)*mx)*s,dz=(-(float)Math.cos(yaw)*my+(float)Math.sin(yaw)*mx)*s;cx=clamp(cx+dx,-3.55f,3.55f);cz=clamp(cz+dz,-(puzzles.isSolved()?14.2f:5.25f),4.35f);pitch=clamp(pitch,-.72f,.72f);}
+ public void setMovement(float x,float y){mx=x;my=y;}public void addLook(float x,float y){yaw+=x;pitch=clamp(pitch-y,-.72f,.72f);}
+ public void interact(){if(puzzles.isActive())return;float tv=(float)Math.sqrt(cx*cx+(cz+5.2f)*(cz+5.2f)),panel=(float)Math.sqrt((cx-2.62f)*(cx-2.62f)+(cz+5.2f)*(cz+5.2f));if(panel<2.5f&&!puzzles.isSolved()){puzzles.open();return;}if(tv<4.8f){show("A transmissão terminou. A tela exibe apenas estática.");return;}show(puzzles.isSolved()?"Acesso médico liberado. Explore o corredor de serviço.":"A porta está trancada. O painel lateral precisa de energia.");}
+ public void puzzleTap(int i){puzzles.tap(i);}public void closePuzzle(){puzzles.close();}public boolean isPuzzleActive(){return puzzles.isActive();}public String getPuzzleTitle(){return puzzles.getTitle();}public String getPuzzleInstruction(){return puzzles.getInstruction();}public String getPuzzleProgressText(){return puzzles.getProgressText();}public String getPuzzleFeedback(){return puzzles.getFeedback();}public int getPuzzleProgress(){return puzzles.getProgress();}public int getPuzzleLength(){return puzzles.getTargetLength();}public int getPuzzleOptionCount(){return puzzles.getOptionCount();}public String getPuzzleOptionLabel(int i){return puzzles.getOptionLabel(i);}
+ private void show(String s){event=s;eventUntil=SystemClock.elapsedRealtime()+3500;}
+ public String getSubtitle(){long t=(SystemClock.elapsedRealtime()-started)/1000;if(t>=3&&t<10)return "O DOUTOR: Se está me ouvindo, mantenha a calma. A ala foi isolada.";if(t>=10&&t<14)return "O DOUTOR: Encontre uma maneira de se curar. Não confie no sistema.";return SystemClock.elapsedRealtime()<eventUntil?event:"";}
+ public String getObjective(){long t=(SystemClock.elapsedRealtime()-started)/1000;if(t>=10&&t<16)return "ENCONTRE UMA MANEIRA DE SE CURAR";return !puzzles.isSolved()&&cz<-3.5f?"INVESTIGUE O PAINEL AO LADO DA PORTA":"";}
+ private void cube(float x,float y,float z,float sx,float sy,float sz,float r,float gr,float b,float a){Matrix.setIdentityM(model,0);Matrix.translateM(model,0,x,y,z);Matrix.scaleM(model,0,sx,sy,sz);Matrix.multiplyMM(mvp,0,vp,0,model,0);GLES30.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);GLES30.glUniformMatrix4fv(modelLoc,1,false,model,0);GLES30.glUniform4f(colorLoc,r,gr,b,a);vb.position(0);GLES30.glEnableVertexAttribArray(pos);GLES30.glEnableVertexAttribArray(norm);GLES30.glVertexAttribPointer(pos,3,GLES30.GL_FLOAT,false,24,vb);vb.position(3);GLES30.glVertexAttribPointer(norm,3,GLES30.GL_FLOAT,false,24,vb);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,36);}
+ private static int makeProgram(String v,String f){int vs=shader(GLES30.GL_VERTEX_SHADER,v),fs=shader(GLES30.GL_FRAGMENT_SHADER,f),p=GLES30.glCreateProgram();GLES30.glAttachShader(p,vs);GLES30.glAttachShader(p,fs);GLES30.glLinkProgram(p);int[] ok=new int[1];GLES30.glGetProgramiv(p,GLES30.GL_LINK_STATUS,ok,0);if(ok[0]==0){String log=GLES30.glGetProgramInfoLog(p);GLES30.glDeleteProgram(p);throw new IllegalStateException(log);}GLES30.glDeleteShader(vs);GLES30.glDeleteShader(fs);return p;}
+ private static int shader(int type,String src){int s=GLES30.glCreateShader(type);GLES30.glShaderSource(s,src);GLES30.glCompileShader(s);int[] ok=new int[1];GLES30.glGetShaderiv(s,GLES30.GL_COMPILE_STATUS,ok,0);if(ok[0]==0){String log=GLES30.glGetShaderInfoLog(s);GLES30.glDeleteShader(s);throw new IllegalStateException(log);}return s;}
+ private static float clamp(float v,float a,float b){return Math.max(a,Math.min(b,v));}
+ private static final float[] CUBE={-.5f,-.5f,.5f,0,0,1,.5f,-.5f,.5f,0,0,1,.5f,.5f,.5f,0,0,1,-.5f,-.5f,.5f,0,0,1,.5f,.5f,.5f,0,0,1,-.5f,.5f,.5f,0,0,1,.5f,-.5f,-.5f,0,0,-1,-.5f,-.5f,-.5f,0,0,-1,-.5f,.5f,-.5f,0,0,-1,.5f,-.5f,-.5f,0,0,-1,-.5f,.5f,-.5f,0,0,-1,.5f,.5f,-.5f,0,0,-1,-.5f,-.5f,-.5f,-1,0,0,-.5f,-.5f,.5f,-1,0,0,-.5f,.5f,.5f,-1,0,0,-.5f,-.5f,-.5f,-1,0,0,-.5f,.5f,.5f,-1,0,0,-.5f,.5f,-.5f,-1,0,0,.5f,-.5f,.5f,1,0,0,.5f,-.5f,-.5f,1,0,0,.5f,.5f,-.5f,1,0,0,.5f,-.5f,.5f,1,0,0,.5f,.5f,-.5f,1,0,0,.5f,.5f,.5f,1,0,0,-.5f,.5f,.5f,0,1,0,.5f,.5f,.5f,0,1,0,.5f,.5f,-.5f,0,1,0,-.5f,.5f,.5f,0,1,0,.5f,.5f,-.5f,0,1,0,-.5f,.5f,-.5f,0,1,0,-.5f,-.5f,-.5f,0,-1,0,.5f,-.5f,-.5f,0,-1,0,.5f,-.5f,.5f,0,-1,0,-.5f,-.5f,-.5f,0,-1,0,.5f,-.5f,.5f,0,-1,0,-.5f,-.5f,.5f,0,-1,0};
 }
