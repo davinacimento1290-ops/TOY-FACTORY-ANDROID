@@ -1,19 +1,19 @@
-name: Blender Asset Build
+name: Blender Exploration Map Build
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "Blender/**"
+      - "Blender/Scripts/build_exploration_map.py"
       - ".github/workflows/blender-build.yml"
 
 permissions:
   contents: read
 
 jobs:
-  build-assets:
+  build-exploration-map:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,28 +23,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender
 
-      - name: Generate GrabPack model
+      - name: Generate exploration-only map
         run: |
           mkdir -p Exports
-          blender --background --python Blender/Scripts/build_grabpack.py
+          blender --background --python Blender/Scripts/build_exploration_map.py
 
-      - name: Generate large continuous factory map
+      - name: Verify exported map files
         run: |
-          blender --background --python Blender/Scripts/build_large_factory_map.py
+          test -s Exports/ToyFactory_Exploration_Map.blend
+          test -s Exports/ToyFactory_Exploration_Map.glb
+          ls -lh Exports/ToyFactory_Exploration_Map.*
 
-      - name: Verify generated files
-        run: |
-          test -s Exports/ToyFactory_GrabPack.blend
-          test -s Exports/ToyFactory_GrabPack.glb
-          test -s Exports/ToyFactory_GrabPack.fbx
-          test -s Exports/ToyFactory_Large_Map.blend
-          test -s Exports/ToyFactory_Large_Map.glb
-          ls -lh Exports/
-
-      - name: Upload 3D assets
+      - name: Upload exploration map
         uses: actions/upload-artifact@v4
         with:
-          name: toy-factory-world-and-grabpack
-          path: Exports/
+          name: toy-factory-exploration-map
+          path: |
+            Exports/ToyFactory_Exploration_Map.blend
+            Exports/ToyFactory_Exploration_Map.glb
           if-no-files-found: error
           retention-days: 14
