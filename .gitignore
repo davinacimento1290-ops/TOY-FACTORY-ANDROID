@@ -1,0 +1,22 @@
+# Generated Blender exports
+Exports/
+*.blend1
+*.fbx
+*.glb
+
+# Unreal generated directories
+UnrealProject/Binaries/
+UnrealProject/DerivedDataCache/
+UnrealProject/Intermediate/
+UnrealProject/Saved/
+UnrealProject/.vs/
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+.vscode/
