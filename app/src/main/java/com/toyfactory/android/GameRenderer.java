@@ -50,7 +50,7 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  if(puzzles.isActive()&&puzzles.getStage()==2){cube(3.15f,2.15f,-3.85f,.82f,.26f,.10f,.10f,.14f,.15f,1);float fill=puzzles.getPressurePercent()/100f;cube(2.80f+fill*.70f,2.15f,-3.77f,.08f,.18f,.06f,.94f,.68f,.16f,1);}
  if(puzzles.isActive()&&puzzles.getStage()==0){float px=hx,py=hy,pz=hz;for(int n=0;n<completedCircuitCount;n++){drawCable(px,py,pz,completedCircuit[n][0],completedCircuit[n][1],completedCircuit[n][2]);px=completedCircuit[n][0];py=completedCircuit[n][1];pz=completedCircuit[n][2];}}
  if(cableVisible&&SystemClock.elapsedRealtime()<cableUntil)drawCable(hx,hy,hz,cableX,cableY,cableZ);
- if(puzzles.isSolved()){cube(3.25f,0,-10.4f,2.4f,.25f,9,.10f,.13f,.15f,1);cube(2.05f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(4.45f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(3.25f,4,-10.4f,2.4f,.18f,9,.07f,.09f,.11f,1);cube(3.25f,3.9f,-9.4f,1.4f,.04f,.4f,.15f,.65f,.7f,1);FactoryWorld.draw(this,SystemClock.elapsedRealtime());if(story.isPrototypeVisible())drawPrototype(story.getPrototypeZ(cz),SystemClock.elapsedRealtime());if(story.isGibletFound())drawGiblet(SystemClock.elapsedRealtime());}
+ if(puzzles.isSolved()){cube(3.25f,0,-10.4f,2.4f,.25f,9,.10f,.13f,.15f,1);cube(2.05f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(4.45f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(3.25f,4,-10.4f,2.4f,.18f,9,.07f,.09f,.11f,1);cube(3.25f,3.9f,-9.4f,1.4f,.04f,.4f,.15f,.65f,.7f,1);FactoryWorld.draw(this,SystemClock.elapsedRealtime());}if(story.isPrototypeVisible())drawPrototype(story.getPrototypeZ(cz),SystemClock.elapsedRealtime());if(story.isGibletFound())drawGiblet(SystemClock.elapsedRealtime());
  }
  private void drawPrototype(float z,long now){
   float t=now*.001f;float x=cx+(float)Math.sin(t*2.1f)*.34f;float swing=(float)Math.sin(t*8f)*.28f;
@@ -65,7 +65,7 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  }
  private void drawGiblet(long now){
   float t=now*.001f;float bob=(float)Math.sin(t*3.2f)*.06f;
-  float x=0f,z=-414f;
+  float x=0f,z=-544f;
   cube(x,.92f+bob,z,.92f,1.25f,.66f,.52f,.34f,.12f,1);
   cube(x,1.92f+bob,z-.02f,.82f,.78f,.72f,.72f,.52f,.22f,1);
   cube(x-.23f,2.00f+bob,z-.38f,.12f,.14f,.06f,.10f,.72f,.78f,1);
@@ -76,6 +76,7 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
   cube(x+.25f,.18f+bob,z,.28f,.42f,.34f,.30f,.22f,.12f,1);
  }
  private void update(){puzzles.update();float s=2.8f/60,dx=((float)Math.sin(yaw)*my+(float)Math.cos(yaw)*mx)*s,dz=(-(float)Math.cos(yaw)*my+(float)Math.sin(yaw)*mx)*s;float nx=clamp(cx+dx,puzzles.isSolved()?-36f:-3.55f,puzzles.isSolved()?36f:3.55f);float nz=clamp(cz+dz,-(puzzles.isSolved()?640f:5.25f),4.35f);if(!puzzles.isSolved()||FactoryWorld.isWalkable(nx,cz))cx=nx;if((!puzzles.isSolved()||FactoryWorld.isWalkable(cx,nz))&&story.canEnterGibletZone(nz))cz=nz;pitch=clamp(pitch,-.72f,.72f);story.update(dx,dz,cz);if(puzzles.isSolved()){int zone=cz>-20f?0:cz>-31f?1:cz>-56f?2:cz>-80f?3:Math.min(10,4+(int)((-cz-80f)/80f));if(zone>objectiveStage){objectiveStage=zone;String[] goals={"SIGA PELO CORREDOR DE SERVIÇO","ENTRE NO SETOR DE PRODUÇÃO","INVESTIGUE AS LINHAS DE MONTAGEM","EXPLORE O ARMAZÉM INDUSTRIAL","ATRAVESSE A ÁREA DE MONTAGEM","INVESTIGUE O COMPLEXO DE PESQUISA","ALCANCE A ESTAÇÃO FERROVIÁRIA","RESTABELEÇA A ENERGIA","ATRAVESSE O SETOR DE EMBALAGEM","EXPLORE A ÁREA DE TESTES","SIGA PARA OS ARQUIVOS PROFUNDOS"};objectiveEvent=goals[Math.min(zone,goals.length-1)];objectiveUntil=SystemClock.elapsedRealtime()+5200;}}}
+ public void startStory(){story.reset();started=SystemClock.elapsedRealtime();objectiveStage=-1;objectiveEvent="";objectiveUntil=0L;event="";eventUntil=0L;}
  public void setMovement(float x,float y){mx=x;my=y;}public void addLook(float x,float y){yaw+=x;pitch=clamp(pitch-y,-.72f,.72f);}
  public void cycleTool(){equippedTool=(equippedTool+1)%5;show("GRABPACK: "+getToolName());}
  public int getEquippedTool(){return equippedTool;}
