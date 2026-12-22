@@ -194,8 +194,12 @@ final class FactoryStory {
     }
     String getInteractionHint(float x,float z){
         if(phase==Phase.PROTOTYPE_CHASE&&completedDelays<3){int n=completedDelays;float dx=x-DELAY_X[n],dz=z-DELAY_Z[n];if(dx*dx+dz*dz<11f*11f)return "TOQUE INTERAGIR: "+DELAY_NAMES[n];}
-        if((phase==Phase.SCHOOL_APPROACH||phase==Phase.SCHOOL_SEARCH)&&z<-535f&&z>-570f&&Math.abs(x)<7f)return "TOQUE INTERAGIR: INVESTIGAR SALA DE EQUIPAMENTOS";
-        if((phase==Phase.WAKE||phase==Phase.SECOND_GRABPACK)&&z<-718f&&z>-748f)return "TOQUE INTERAGIR: PEGAR GRABPACK";
+        if((phase==Phase.SCHOOL_APPROACH||phase==Phase.SCHOOL_SEARCH)&&z<-535f&&z>-570f&&Math.abs(x)<7f){
+            float px=x,pz=z+557f;
+            if(px*px+pz*pz<4.5f*4.5f)return "TOQUE INTERAGIR: PEGAR O PRIMEIRO GRABPACK";
+            return "TOQUE INTERAGIR: INVESTIGAR A SALA DE EQUIPAMENTOS";
+        }
+        if((phase==Phase.WAKE||phase==Phase.SECOND_GRABPACK)&&z<-718f&&z>-748f&&Math.abs(x)<5f)return "TOQUE INTERAGIR: PEGAR O SEGUNDO GRABPACK";
         if(phase==Phase.PANEL_ONE_WAIT||phase==Phase.ELEVATOR_PANEL_WAIT)return "MIRE NO RECEPTOR E DISPARAR A MÃO AMARELA";
         return "";
     }
