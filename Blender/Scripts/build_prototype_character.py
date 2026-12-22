@@ -1,5 +1,6 @@
 import bpy, os, json, math
 from mathutils import Matrix, Vector
+from bpy_extras import anim_utils
 
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),"..",".."))
 OUT=os.path.join(ROOT,"app","src","main","assets","prototype")
@@ -111,9 +112,15 @@ def action(name,keys):
     bpy.context.view_layer.objects.active=arm;arm.select_set(True)
     for pose_bone in arm.pose.bones:
         pose_bone.rotation_mode="XYZ";pose_bone.rotation_euler=(0.0,0.0,0.0)
-    act=bpy.data.actions.new(name);arm.animation_data_create();arm.animation_data.action=act
+    # Blender 5 uses slotted Actions; the animation belongs to the Armature Object.
+    act=bpy.data.actions.new(name)
+    slot=act.slots.new(id_type="OBJECT",name=arm.name)
+    arm.animation_data_create()
+    arm.animation_data.action=act
+    arm.animation_data.action_slot=slot
     for frame,pose in keys:key_pose(frame,pose)
-    for fc in act.fcurves:
+    channelbag=anim_utils.action_ensure_channelbag_for_slot(act,slot)
+    for fc in channelbag.fcurves:
         for kp in fc.keyframe_points:kp.interpolation="BEZIER"
     return act
 
