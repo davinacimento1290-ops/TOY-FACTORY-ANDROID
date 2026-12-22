@@ -152,6 +152,71 @@ final class FactoryWorld {
             g.cubeRotated(0,4.2f,-78.55f,1.65f,.12f,.08f,spin+blade*90f,.55f,.63f,.64f,1);
         }
         g.cube(0,4.2f,-78.42f,.30f,.30f,.18f,.72f,.75f,.72f,1);
+        drawExpandedFactory(g,t,spin,pulse);
+    }
+
+    /** Seven additional 80m districts extend the playable route to eight times its original length. */
+    private static void drawExpandedFactory(GameRenderer g,float t,float spin,float pulse){
+        float[] colorsR={.13f,.10f,.16f,.12f,.18f,.12f,.16f};
+        float[] colorsG={.18f,.15f,.20f,.17f,.20f,.18f,.17f};
+        float[] colorsB={.20f,.22f,.23f,.20f,.21f,.20f,.19f};
+        for(int sector=0;sector<7;sector++){
+            float center=-120f-sector*80f;
+            g.cube(0,-.28f,center,80f,.55f,80f,colorsR[sector],colorsG[sector],colorsB[sector],1);
+            g.cube(0,14.1f,center,80f,.45f,80f,.055f,.075f,.085f,1);
+            g.cube(-39.7f,7f,center,.60f,14f,80f,.15f,.20f,.22f,1);
+            g.cube(39.7f,7f,center,.60f,14f,80f,.15f,.20f,.22f,1);
+            // Broad, aligned openings keep all eight districts physically connected.
+            for(float edge:new float[]{center-40f,center+40f}){
+                g.cube(-24f,7f,edge,32f,14f,.45f,.12f,.17f,.19f,1);
+                g.cube(24f,7f,edge,32f,14f,.45f,.12f,.17f,.19f,1);
+            }
+            for(int bay=0;bay<5;bay++){
+                float z=center-32f+bay*16f;
+                g.cube(-35f,7f,z,.8f,14f,.8f,.30f,.36f,.38f,1);
+                g.cube(35f,7f,z,.8f,14f,.8f,.30f,.36f,.38f,1);
+                g.cube(0,13.1f,z,70f,.28f,.35f,.30f,.37f,.39f,1);
+                g.cube(-29f,11.7f,z,.22f,.22f,15f,.38f,.45f,.46f,1);
+                g.cube(29f,11.7f,z,.22f,.22f,15f,.38f,.45f,.46f,1);
+                g.cube(-29f,11.3f,z,.10f,.10f,15f,.75f,.40f,.14f,1);
+                g.cube(29f,11.3f,z,.10f,.10f,15f,.75f,.40f,.14f,1);
+            }
+            // Distinct sector machinery and animation, with a wide central traversal lane.
+            for(int side=-1;side<=1;side+=2){
+                for(int machine=0;machine<3;machine++){
+                    float x=side*(18f+machine*8f);
+                    float z=center-17f+machine*17f;
+                    g.cube(x,1.55f,z,5.4f,3.1f,6.2f,.19f,.25f,.27f,1);
+                    g.cube(x,3.25f,z,4.5f,.24f,4.8f,.34f,.42f,.44f,1);
+                    g.cube(x,4.2f,z,2.8f,.18f,.22f,.12f,.62f,.68f,1);
+                    g.cubeRotated(x,4.8f,z,1.25f,.12f,.12f,spin*(sector%2==0?1:-1),.64f,.70f,.68f,1);
+                    float pistonY=3.65f+.34f*(float)Math.sin(t*1.4f+sector+machine);
+                    g.cube(x,pistonY,z,.52f,.75f,.52f,.70f,.48f,.16f,1);
+                }
+            }
+            // Conveyor lane with moving rollers.
+            g.cube(0,.72f,center,7.2f,.38f,62f,.22f,.27f,.29f,1);
+            for(int roller=0;roller<18;roller++){
+                float z=center-29f+roller*3.4f;
+                g.cubeRotated(0,.50f,z,6.8f,.13f,.13f,spin,.42f,.48f,.49f,1);
+            }
+            g.cube(-5f,2.2f,center-35f,.16f,3.2f,.16f,.70f,.44f,.12f,1);
+            g.cube(5f,2.2f,center-35f,.16f,3.2f,.16f,.70f,.44f,.12f,1);
+            g.cube(0,5.7f,center+34f,5.8f,.22f,.30f,.10f,.16f,.18f,1);
+            g.cube(0,5.7f,center+33.8f,3.6f,.10f,.08f,.10f,.72f,.76f,1);
+            g.cube(-36f,10.8f,center+20f,.5f,.5f,.5f,.70f,.16f,.08f,1);
+            g.cube(36f,10.8f,center-20f,.5f,.5f,.5f,.08f,.58f,.70f,1);
+        }
+        // Eighty separately modeled Blender props, placed along the seven added districts.
+        for(int id=0;id<80;id++){
+            int sector=id/12;
+            int slot=id%12;
+            float side=(slot%2==0)?-1f:1f;
+            float x=side*(18f+(slot/2%3)*5.5f);
+            float z=-88f-sector*80f-(slot/6)*31f-(slot%3)*3.5f;
+            float scale=(id%10==0)?1.25f:.88f+(id%4)*.08f;
+            g.drawFactoryAsset(id,x,.85f,z,scale,(id*37)%360);
+        }
     }
 
     static boolean isWalkable(float x,float z) {
@@ -161,6 +226,7 @@ final class FactoryWorld {
         if(z<=-30.5f && z>-57.5f) return Math.abs(x)<10.0f;
         if(z<=-57.5f && z>-60.0f) return Math.abs(x)<2.9f;
         if(z<=-60.0f && z>-79.2f) return Math.abs(x)<7.5f;
+        if(z<=-79.2f && z>=-640f) return Math.abs(x)<36f;
         return false;
     }
 
