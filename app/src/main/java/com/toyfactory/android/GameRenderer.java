@@ -46,6 +46,8 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  if(puzzles.isActive()&&puzzles.getStage()==1&&!puzzles.isSolved())cube(-3.35f,1.72f,-4.25f,.22f,.22f,.22f,.92f,.70f,.12f,1);
  float hx=cx+(float)Math.sin(yaw)*.42f+(float)Math.cos(yaw)*.30f,hy=cy-.28f,hz=cz-(float)Math.cos(yaw)*.42f+(float)Math.sin(yaw)*.30f;
  float[] handColor=toolColor();cube(hx,hy,hz,.30f,.19f,.34f,handColor[0],handColor[1],handColor[2],1);cube(hx,hy-.08f,hz-.17f,.22f,.10f,.13f,.18f,.20f,.22f,1);
+ if(puzzles.isBatteryHeld())cube(hx,hy+.18f,hz-.05f,.13f,.28f,.13f,.82f,.76f,.30f,1);
+ if(puzzles.isActive()&&puzzles.getStage()==2){cube(3.15f,2.15f,-3.85f,.82f,.26f,.10f,.10f,.14f,.15f,1);float fill=puzzles.getPressurePercent()/100f;cube(2.80f+fill*.70f,2.15f,-3.77f,.08f,.18f,.06f,.94f,.68f,.16f,1);}
  if(puzzles.isActive()&&puzzles.getStage()==0){float px=hx,py=hy,pz=hz;for(int n=0;n<completedCircuitCount;n++){drawCable(px,py,pz,completedCircuit[n][0],completedCircuit[n][1],completedCircuit[n][2]);px=completedCircuit[n][0];py=completedCircuit[n][1];pz=completedCircuit[n][2];}}
  if(cableVisible&&SystemClock.elapsedRealtime()<cableUntil)drawCable(hx,hy,hz,cableX,cableY,cableZ);
  if(puzzles.isSolved()){cube(3.25f,0,-10.4f,2.4f,.25f,9,.10f,.13f,.15f,1);cube(2.05f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(4.45f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(3.25f,4,-10.4f,2.4f,.18f,9,.07f,.09f,.11f,1);cube(3.25f,3.9f,-9.4f,1.4f,.04f,.4f,.15f,.65f,.7f,1);}
