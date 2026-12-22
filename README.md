@@ -1,43 +1,41 @@
-# TOY FACTORY — Android Horror Game
+# TOY FACTORY — Android First-Person Horror
 
-Projeto original de terror em primeira pessoa para Android, com Unreal Engine 5.4 como alvo de integração. A identidade, personagens, cenários e modelos serão originais.
+Jogo original de exploração e suspense em primeira pessoa para Android. A implementação principal usa **Java 17 + Android SDK + OpenGL ES 3.0**, sem Kotlin e sem engine externa.
 
-## Estado atual
+## Arquitetura atual
 
-- [x] Repositório criado e validado.
-- [x] Pipeline procedural inicial do Blender.
-- [ ] Primeiro modelo GrabPack revisado visualmente.
-- [ ] Importação e integração no Unreal Engine 5.4.
-- [ ] Gameplay, controles touch, áudio e progressão.
-- [ ] Build Android e testes em dispositivo.
+- app/: aplicativo Android nativo.
+- app/src/main/java/com/toyfactory/android/: Activity, entrada touch, renderer OpenGL ES 3.0 e HUD.
+- Blender/Scripts/: ferramentas para gerar modelos e cenários 3D.
+- .github/workflows/android-build.yml: compilação Android Debug APK no GitHub Actions.
+- .github/workflows/blender-build.yml: geração e publicação de assets 3D.
 
-**Importante:** o GitHub-hosted runner Ubuntu não inclui Unreal Engine. O workflow inicial deste repositório executa o Blender e publica os modelos como artefatos; ele não afirma compilar o APK. A compilação UE5 exigirá acesso autorizado ao motor e às ferramentas Android compatíveis.
+A pasta UnrealProject/ é apenas documentação histórica do plano anterior; não faz parte da compilação atual.
 
-## Gerar o primeiro asset
+## Primeiro corte jogável em desenvolvimento
 
-O workflow `Blender Asset Build` pode ser executado manualmente em **Actions → Blender Asset Build → Run workflow**. Também roda em pushes que alterem `Blender/` ou o próprio workflow.
+- Cena 3D inicial: quarto médico.
+- Câmera em primeira pessoa com movimento e olhar por toque.
+- Transmissão de TV apresentada por legendas, sem voz.
+- Objetivo inicial temporário: “ENCONTRE UMA MANEIRA DE SE CURAR”.
+- HUD discreto, sem setas ou GPS.
+- Interação contextual inicial.
 
-Ele gera:
-- `ToyFactory_GrabPack.blend`
-- `ToyFactory_GrabPack.glb`
-- `ToyFactory_GrabPack.fbx`
+## Compilar pelo GitHub
 
-Os arquivos são publicados como artefato do GitHub Actions.
+1. Abra **Actions** no repositório.
+2. Selecione **Android Java OpenGL Build**.
+3. Execute **Run workflow** ou aguarde o workflow após um push.
+4. Quando o job terminar com sucesso, baixe o artefato `toy-factory-java-opengles-debug`.
 
-## Execução local
+O workflow verifica se o APK foi gerado. A instalação e o teste de desempenho em aparelho físico ainda precisam ser feitos separadamente.
 
-Com Blender instalado:
+## Requisitos
 
-```bash
-blender --background --python Blender/Scripts/build_grabpack.py
-```
+- Android 8.0 (API 26) ou superior.
+- Dispositivo compatível com OpenGL ES 3.0.
+- Java 17 para desenvolvimento/compilação.
 
-Por padrão, os arquivos são gravados em `Exports/`. Defina `TOY_FACTORY_EXPORT_DIR` para mudar o destino.
+## Estado
 
-## Estrutura
-
-- `Blender/Scripts/`: geração procedural de assets.
-- `Exports/`: saída local (não versionada).
-- `.github/workflows/`: automação Ubuntu.
-- `UnrealProject/`: destino planejado para integração UE5.4.
-- `Android/Java/`: integrações Android nativas futuras; Kotlin não é requisito.
+O primeiro conjunto de código nativo foi adicionado ao branch main. A compilação automatizada é a próxima validação; ainda não declarar o APK como compilado ou testado até o Actions terminar com sucesso.
