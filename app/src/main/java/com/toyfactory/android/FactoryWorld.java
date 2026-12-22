@@ -72,6 +72,9 @@ final class FactoryWorld {
             g.cube(x+.42f,2.67f,z-.08f,.20f,.12f,.06f,.72f,.16f,.12f,1);
             g.cubeRotated(x,3.35f,z,1.05f,.14f,.14f,spin*(station%2==0?1:-1),.68f,.73f,.72f,1);
             g.cubeRotated(x,3.35f,z,.14f,1.05f,.14f,spin*(station%2==0?1:-1),.68f,.73f,.72f,1);
+            float pressY=2.92f+.28f*(float)Math.sin(t*1.65f+station*1.2f);
+            g.cube(x,pressY,z,.62f,.48f,.72f,.52f,.58f,.58f,1);
+            g.cube(x,pressY-.31f,z,.38f,.18f,.48f,.72f,.62f,.20f,1);
         }
 
         g.drawBlenderMachine(-7.0f,.18f,-39.0f,.66f,0f);
