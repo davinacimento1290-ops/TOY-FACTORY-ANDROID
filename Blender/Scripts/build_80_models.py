@@ -113,7 +113,7 @@ def build(family,variant,metal,paint,glow):
     bpy.ops.object.join()
     obj=bpy.context.object;obj.name=f"TF_{family}_{variant:02d}"
     bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY",center="BOUNDS")
-    bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
+    bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
     return obj
 
 def export_obj(obj,path):
