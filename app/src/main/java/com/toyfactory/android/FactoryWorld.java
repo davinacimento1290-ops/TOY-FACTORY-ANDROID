@@ -277,6 +277,18 @@ final class FactoryWorld {
             float scale=(id%10==0)?1.25f:.88f+(id%4)*.08f;
             g.drawFactoryAsset(id,x,.85f,z,scale,(id*37)%360);
         }
+        // Additional independent production groups: characters, articulated toys,
+        // furniture, set dressing, special machines and sector architecture.
+        for(int id=0;id<120;id++){
+            int sector=(id*12)/120;
+            int slot=id%12;
+            float side=(slot%2==0)?1f:-1f;
+            float x=side*(13.5f+(slot/2%3)*6.0f);
+            float z=-96f-sector*80f-(slot/6)*28f-(slot%3)*4.2f;
+            if(Math.abs(z-playerZ)>112f)continue;
+            float scale=(id<12)?1.0f:(id>=104?1.35f:.82f+(id%5)*.09f);
+            g.drawProductionAsset(id,x,.02f,z,scale,(id*29)%360);
+        }
     }
 
     /** Enclosed service room with a 4.2m doorway facing the central corridor. */
