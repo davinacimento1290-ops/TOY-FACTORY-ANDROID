@@ -37,7 +37,9 @@ final class FactoryWorld {
         g.cube(0,7.2f,-43.5f,21f,.30f,28f,.10f,.13f,.15f,1);
         g.cube(-10.45f,3.5f,-43.5f,.30f,7.2f,28f,.19f,.24f,.25f,1);
         g.cube(10.45f,3.5f,-43.5f,.30f,7.2f,28f,.19f,.24f,.25f,1);
-        g.cube(0,3.5f,-57.35f,21f,7.2f,.30f,.17f,.22f,.24f,1);
+        // Wide doorway connects production to the storage wing.
+        g.cube(-6.7f,3.5f,-57.35f,7.6f,7.2f,.30f,.17f,.22f,.24f,1);
+        g.cube(6.7f,3.5f,-57.35f,7.6f,7.2f,.30f,.17f,.22f,.24f,1);
         for(int i=0;i<8;i++){
             float z=-31f-i*3.35f;
             g.cube(-9.7f,3.5f,z,.42f,7f,.42f,.30f,.36f,.37f,1);
@@ -102,8 +104,8 @@ final class FactoryWorld {
         g.cube(9.65f,5.9f,-50f,.34f,.34f,.34f,.08f,.42f+.30f*pulse,.72f,1);
 
         // Side maintenance rooms, open to the main production floor.
-        room(g,-7.0f,-44.0f,6.0f,8.0f,.20f,.25f,.27f);
-        room(g,7.0f,-44.0f,6.0f,8.0f,.22f,.25f,.27f);
+        room(g,-7.0f,-44.0f,6.0f,8.0f,.20f,.25f,.27f,true);
+        room(g,7.0f,-44.0f,6.0f,8.0f,.22f,.25f,.27f,false);
         // Left: chilled storage racks and insulated tanks.
         for(int i=0;i<3;i++){
             float z=-41f-i*2.0f;
@@ -149,11 +151,23 @@ final class FactoryWorld {
         g.cube(0,4.2f,-78.42f,.30f,.30f,.18f,.72f,.75f,.72f,1);
     }
 
-    private static void room(GameRenderer g,float x,float z,float width,float depth,float r,float gr,float b){
+    static boolean isWalkable(float x,float z) {
+        if(z>-13.2f && z<-9.0f) return x>1.7f && x<4.8f;
+        if(z<=-13.2f && z>-30.5f) return Math.abs(x)<3.0f;
+        if(z<=-30.5f && z>-57.5f) return Math.abs(x)<10.0f;
+        if(z<=-57.5f && z>-79.2f) return Math.abs(x)<7.5f;
+        return false;
+    }
+
+    private static void room(GameRenderer g,float x,float z,float width,float depth,float r,float gr,float b,boolean left){
         g.cube(x,-.16f,z,width,.24f,depth,r*.85f,gr*.85f,b*.85f,1);
         g.cube(x,4.2f,z,width,.18f,depth,r*.55f,gr*.55f,b*.55f,1);
-        g.cube(x-width/2,2f,z,.16f,4f,depth,r,gr,b,1);
-        g.cube(x+width/2,2f,z,.16f,4f,depth,r,gr,b,1);
+        float outer=left?x-width/2:x+width/2;
+        float inner=left?x+width/2:x-width/2;
+        g.cube(outer,2f,z,.16f,4f,depth,r,gr,b,1);
+        // Two wall sections leave a real doorway into the maintenance room.
+        g.cube(inner,2f,z-2.75f,.16f,4f,2.5f,r,gr,b,1);
+        g.cube(inner,2f,z+2.75f,.16f,4f,2.5f,r,gr,b,1);
         g.cube(x,2f,z-depth/2,width,4f,.16f,r,gr,b,1);
     }
 }
