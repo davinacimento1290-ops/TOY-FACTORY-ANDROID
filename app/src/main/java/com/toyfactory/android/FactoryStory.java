@@ -78,6 +78,7 @@ final class FactoryStory {
     boolean isChaseStarted(){return chaseStarted;}
     boolean isCutsceneActive(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t<16000L;}
     boolean isDoctorVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)<8200L;}
+    boolean isDoctorSignalLost(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t>=8200L&&t<16000L;}
     boolean isPrototypeRevealVisible(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t>=9800L&&t<16000L;}
     boolean isPrototypeVisible(){return !gibletFound&&((SystemClock.elapsedRealtime()-startedAt)>=9800L);}
     float getCameraYaw(float base){float t=(SystemClock.elapsedRealtime()-startedAt)/1000f;if(t<8.2f)return base;float a=Math.min(1f,Math.max(0f,(t-8.2f)/2.1f));a=a*a*(3f-2f*a);return base+1.12f*a;}
