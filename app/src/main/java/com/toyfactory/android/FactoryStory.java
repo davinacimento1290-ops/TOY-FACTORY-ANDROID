@@ -18,7 +18,8 @@ final class FactoryStory {
     private boolean gibletFound=false;
     private boolean nearCatchWarned=false;
 
-    private static final float[] DELAY_Z={-278f,-372f,-468f};
+    private static final float[] DELAY_X={13f,-13f,13f};
+    private static final float[] DELAY_Z={-280f,-372f,-468f};
     private static final String[] DELAY_NAMES={
             "DESVIO FERROVIÁRIO","FREIO DA ESTEIRA","PORTÃO DE CARGA"
     };
@@ -52,7 +53,8 @@ final class FactoryStory {
         if(!chaseStarted||gibletFound)return false;
         if(completedDelays>=DELAY_Z.length)return false;
         float target=DELAY_Z[completedDelays];
-        if(Math.abs(z-target)>7.5f||Math.abs(x)>34f){
+        float dx=x-DELAY_X[completedDelays],dz=z-target;
+        if(dx*dx+dz*dz>8.0f*8.0f){
             return false;
         }
         String name=DELAY_NAMES[completedDelays];
@@ -81,8 +83,8 @@ final class FactoryStory {
     boolean isDoctorSignalLost(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t>=8200L&&t<16000L;}
     boolean isPrototypeRevealVisible(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t>=9800L&&t<16000L;}
     boolean isPrototypeVisible(){return !gibletFound&&((SystemClock.elapsedRealtime()-startedAt)>=9800L);}
-    float getCameraYaw(float base){float t=(SystemClock.elapsedRealtime()-startedAt)/1000f;if(t<8.2f)return base;float a=Math.min(1f,Math.max(0f,(t-8.2f)/2.1f));a=a*a*(3f-2f*a);return base+1.12f*a;}
-    float getCameraPitch(float base){float t=(SystemClock.elapsedRealtime()-startedAt)/1000f;if(t<8.2f)return base;float a=Math.min(1f,Math.max(0f,(t-8.2f)/2.1f));a=a*a*(3f-2f*a);return base-.035f*a;}
+    float getCameraYaw(float base){float t=(SystemClock.elapsedRealtime()-startedAt)/1000f;if(t<8.2f)return base;float a=Math.min(1f,Math.max(0f,(t-8.2f)/2.1f));a=a*a*(3f-2f*a);if(t>14.7f){float back=Math.min(1f,(t-14.7f)/1.3f);back=back*back*(3f-2f*back);a*=1f-back;}return base+1.12f*a;}
+    float getCameraPitch(float base){float t=(SystemClock.elapsedRealtime()-startedAt)/1000f;if(t<8.2f)return base;float a=Math.min(1f,Math.max(0f,(t-8.2f)/2.1f));a=a*a*(3f-2f*a);if(t>14.7f){float back=Math.min(1f,(t-14.7f)/1.3f);back=back*back*(3f-2f*back);a*=1f-back;}return base-.035f*a;}
     float getRevealPrototypeX(float playerX){return playerX+4.6f;}
     float getRevealPrototypeZ(float playerZ){return playerZ-2.7f;}
     boolean isGibletFound(){return gibletFound;}
@@ -118,7 +120,7 @@ final class FactoryStory {
 
     String getInteractionHint(float x,float z){
         if(!chaseStarted||gibletFound||completedDelays>=3)return "";
-        if(Math.abs(z-DELAY_Z[completedDelays])<9f&&Math.abs(x)<36f)
+        float dx=x-DELAY_X[completedDelays],dz=z-DELAY_Z[completedDelays];if(dx*dx+dz*dz<11f*11f)
             return "TOQUE INTERAGIR: "+DELAY_NAMES[completedDelays];
         return "";
     }
