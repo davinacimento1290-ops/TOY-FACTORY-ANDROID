@@ -1,0 +1,54 @@
+name: Blender 599 Model Library
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Blender/Scripts/build_599_model_library.py"
+      - ".github/workflows/blender-599-models.yml"
+permissions:
+  contents: read
+jobs:
+  build-599-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate 599 Blender models
+        env:
+          TOY_FACTORY_EXPORT_DIR: Exports/ModelLibrary
+        run: |
+          mkdir -p Exports/ModelLibrary
+          blender --background --python Blender/Scripts/build_599_model_library.py
+      - name: Verify model library
+        run: |
+          set -e
+          test -s Exports/ModelLibrary/ToyFactory_599_Models.blend
+          test -s Exports/ModelLibrary/ToyFactory_599_Models.glb
+          test -s Exports/ModelLibrary/ToyFactory_599_Manifest.json
+          python3 - <<'PY'
+          import json
+          p="Exports/ModelLibrary/ToyFactory_599_Manifest.json"
+          data=json.load(open(p,encoding="utf-8"))
+          models=data["models"]
+          assert data["asset_count"] == 599, data["asset_count"]
+          assert len(models) == 599, len(models)
+          assert len({m["name"] for m in models}) == 599
+          assert len({m["id"] for m in models}) == 599
+          assert len(data["sectors"]) == 12
+          assert all(m["triangles"] > 0 for m in models)
+          print("VERIFIED: 599 unique named meshes across 12 sectors")
+          print("Triangles:", sum(m["triangles"] for m in models))
+          PY
+          ls -lh Exports/ModelLibrary
+      - name: Upload Blender source and model library
+        uses: actions/upload-artifact@v4
+        with:
+          name: toy-factory-599-blender-models
+          path: Exports/ModelLibrary/
+          if-no-files-found: error
+          retention-days: 30
