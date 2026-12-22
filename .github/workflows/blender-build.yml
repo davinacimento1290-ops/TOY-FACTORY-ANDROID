@@ -1,0 +1,44 @@
+name: Blender Asset Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Blender/**"
+      - ".github/workflows/blender-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Generate GrabPack model
+        run: |
+          mkdir -p Exports
+          blender --background --python Blender/Scripts/build_grabpack.py
+
+      - name: Verify generated files
+        run: |
+          test -s Exports/ToyFactory_GrabPack.blend
+          test -s Exports/ToyFactory_GrabPack.glb
+          test -s Exports/ToyFactory_GrabPack.fbx
+          ls -lh Exports/
+
+      - name: Upload 3D assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: toy-factory-grabpack-3d
+          path: Exports/
+          if-no-files-found: error
+          retention-days: 14
