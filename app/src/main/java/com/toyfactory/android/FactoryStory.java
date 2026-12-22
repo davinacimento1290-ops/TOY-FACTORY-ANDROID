@@ -52,7 +52,7 @@ final class FactoryStory {
         if(!chaseStarted||gibletFound)return false;
         if(completedDelays>=DELAY_Z.length)return false;
         float target=DELAY_Z[completedDelays];
-        if(Math.abs(z-target)>5.5f||Math.abs(x)>34f){
+        if(Math.abs(z-target)>7.5f||Math.abs(x)>34f){
             return false;
         }
         String name=DELAY_NAMES[completedDelays];
@@ -64,7 +64,13 @@ final class FactoryStory {
     }
 
     boolean canEnterGibletZone(float z) {
-        return z>-535f||completedDelays>=3;
+        if(z>-284f)return true;
+        if(completedDelays<1)return false;
+        if(z>-378f)return true;
+        if(completedDelays<2)return false;
+        if(z>-474f)return true;
+        if(completedDelays<3)return false;
+        return true;
     }
 
     void reset(){startedAt=SystemClock.elapsedRealtime();lastTick=startedAt;eventUntil=0L;event="";chaseDistance=17f;completedDelays=0;chaseStarted=false;gibletFound=false;nearCatchWarned=false;}
