@@ -91,4 +91,20 @@ final class ObjMesh {
         GLES30.glVertexAttribPointer(norm,3,GLES30.GL_FLOAT,false,24,data);
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,count);
     }
+
+    void drawMatrix(float[] vp,int pos,int norm,int mvpLoc,int modelLoc,int colorLoc,
+                    float[] transform,float r,float g,float b) {
+        float[] projection=new float[16];
+        Matrix.multiplyMM(projection,0,vp,0,transform,0);
+        GLES30.glUniformMatrix4fv(mvpLoc,1,false,projection,0);
+        GLES30.glUniformMatrix4fv(modelLoc,1,false,transform,0);
+        GLES30.glUniform4f(colorLoc,r,g,b,1f);
+        data.position(0);
+        GLES30.glEnableVertexAttribArray(pos);
+        GLES30.glEnableVertexAttribArray(norm);
+        GLES30.glVertexAttribPointer(pos,3,GLES30.GL_FLOAT,false,24,data);
+        data.position(3);
+        GLES30.glVertexAttribPointer(norm,3,GLES30.GL_FLOAT,false,24,data);
+        GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,count);
+    }
 }
