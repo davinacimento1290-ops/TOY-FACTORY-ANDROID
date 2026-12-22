@@ -223,9 +223,9 @@ final class FactoryWorld {
             }else if(sector==3){
                 for(int unit=0;unit<4;unit++){float x=(unit%2==0?-22f:22f),z=center-20f+(unit/2)*40f;g.cube(x,2.3f,z,8f,4.5f,8f,.20f,.27f,.29f,1);for(int coil=0;coil<3;coil++)g.cube(x-2.4f+coil*2.4f,4.8f,z,1.2f,.35f,5.8f,.65f,.43f,.16f,1);g.cube(x,5.25f,z,7f,.18f,6f,.12f,.58f,.48f,1);}
                 g.cube(0,2.0f,center,12f,3.8f,12f,.13f,.20f,.22f,1);
-                g.cube(-13f,1.1f,center+12f,2.5f,2.2f,1.4f,.24f,.31f,.33f,1);
-                g.cube(-13f,2.35f,center+12f,.16f,.7f,.16f,.82f,.54f,.14f,1);
-                g.cube(-13f,2.75f,center+12f,.42f,.18f,.42f,.86f,.68f,.22f,1);
+                g.cube(-13f,1.1f,center-12f,2.5f,2.2f,1.4f,.24f,.31f,.33f,1);
+                g.cube(-13f,2.35f,center-12f,.16f,.7f,.16f,.82f,.54f,.14f,1);
+                g.cube(-13f,2.75f,center-12f,.42f,.18f,.42f,.86f,.68f,.22f,1);
             }else if(sector==4){
                 for(int pallet=0;pallet<10;pallet++){float x=-30f+(pallet%5)*15f,z=center-25f+(pallet/5)*45f;g.cube(x,.45f,z,4.5f,.65f,4.5f,.42f,.27f,.15f,1);g.cube(x,1.65f,z,3.8f,1.8f,3.8f,.54f,.40f,.22f,1);g.cube(x,2.65f,z,4.0f,.12f,4.0f,.68f,.54f,.31f,1);}
                 g.cube(13f,1.1f,center-28f,2.6f,2.4f,1.4f,.22f,.29f,.31f,1);
