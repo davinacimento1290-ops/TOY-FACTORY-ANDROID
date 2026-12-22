@@ -227,7 +227,12 @@ final class FactoryWorld {
         if(z<=-30.5f && z>-57.5f) return Math.abs(x)<10.0f;
         if(z<=-57.5f && z>-60.0f) return Math.abs(x)<2.9f;
         if(z<=-60.0f && z>-79.2f) return Math.abs(x)<7.5f;
-        if(z<=-79.2f && z>=-640f) return Math.abs(x)<36f;
+        if(z<=-79.2f && z>-81.2f) return Math.abs(x)<2.3f;
+        if(z<=-81.2f && z>=-640f){
+            float offset=(-z-80f)%80f;
+            if(offset<1.2f||offset>78.8f)return Math.abs(x)<7.5f;
+            return Math.abs(x)<36f;
+        }
         return false;
     }
 
