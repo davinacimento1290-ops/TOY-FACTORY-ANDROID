@@ -240,10 +240,49 @@ final class FactoryWorld {
                 g.cube(13f,2.9f,center-28f,.44f,.18f,.44f,.86f,.69f,.22f,1);
                 if(chaseSteps>=3)g.cube(0,6.2f,center-16f,70f,12f,.55f,.23f,.31f,.34f,1);
             }else if(sector==5){
-                g.cube(0,.65f,center,25f,1.3f,20f,.13f,.18f,.20f,1);
-                for(int target=0;target<8;target++){float x=-28f+(target%4)*18f,z=center-24f+(target/4)*42f;g.cube(x,2.0f,z,2.4f,4.0f,2.4f,.30f,.38f,.41f,1);g.cube(x,4.25f,z,1.25f,.22f,.25f,.12f,.62f,.85f,1);}
+                // School/recreation annex: classrooms, lockers, activity hall and staff office.
+                g.cube(0,.12f,center,62f,.24f,66f,.24f,.25f,.23f,1);
+                g.cube(0,11.6f,center,62f,.24f,66f,.13f,.16f,.17f,1);
+                for(int room=0;room<3;room++){
+                    float z=center-23f+room*22f;
+                    g.cube(-21f,3.1f,z,18f,6.2f,.18f,.31f,.36f,.35f,1);
+                    g.cube(21f,3.1f,z,18f,6.2f,.18f,.31f,.36f,.35f,1);
+                    g.cube(-29.5f,3.1f,z,.18f,6.2f,20f,.31f,.36f,.35f,1);
+                    g.cube(29.5f,3.1f,z,.18f,6.2f,20f,.31f,.36f,.35f,1);
+                    g.cube(-21f,2.3f,z-9.7f,5.2f,2.2f,.18f,.07f,.28f,.32f,1);
+                    g.cube(21f,2.3f,z-9.7f,5.2f,2.2f,.18f,.07f,.28f,.32f,1);
+                    for(int desk=0;desk<4;desk++){
+                        float dx=-26f+(desk%2)*9f,dz=z-3f+(desk/2)*5.5f;
+                        g.cube(dx,.85f,dz,2.3f,.18f,1.3f,.42f,.34f,.23f,1);
+                        g.cube(dx,.42f,dz, .12f,.72f,.12f,.27f,.30f,.31f,1);
+                        g.cube(dx+.9f,.42f,dz,.12f,.72f,.12f,.27f,.30f,.31f,1);
+                    }
+                }
+                for(int locker=0;locker<12;locker++){
+                    float x=-25f+locker*4.5f;
+                    g.cube(x,1.45f,center+31f,1.2f,2.9f,.75f,.27f,.34f,.36f,1);
+                    g.cube(x,1.45f,center+30.58f,.06f,2.5f,.04f,.62f,.68f,.67f,1);
+                }
+                g.drawProductionAsset(36,-17f,.02f,center+5f,.92f,0f);
+                g.drawProductionAsset(37,-13f,.02f,center+5f,.92f,0f);
+                g.drawProductionAsset(38,17f,.02f,center+5f,.92f,0f);
+                g.drawProductionAsset(39,21f,.02f,center+5f,.92f,0f);
             }else if(sector==6){
-                for(int rack=0;rack<8;rack++){float x=(rack%2==0?-30f:30f),z=center-30f+(rack/2)*18f;g.cube(x,2.8f,z,5.5f,5.6f,1.0f,.31f,.40f,.42f,1);for(int shelf=0;shelf<4;shelf++)g.cube(x,1.0f+shelf*1.35f,z-.58f,5.0f,.12f,1.0f,.54f,.42f,.24f,1);}
+                // Textile complex: loom frames, fabric rolls, suspended cloth and winding stations.
+                for(int loom=0;loom<6;loom++){
+                    float x=-30f+loom*12f,z=center-20f+(loom%2)*38f;
+                    g.cube(x,3.1f,z,4.8f,6.2f,2.2f,.24f,.31f,.33f,1);
+                    g.cube(x,6.15f,z,5.4f,.22f,2.8f,.46f,.52f,.53f,1);
+                    g.cube(x,1.05f,z,4.2f,.22f,2.0f,.34f,.39f,.40f,1);
+                    for(int beam=0;beam<5;beam++)g.cube(x-1.5f+beam*.75f,3.2f,z-.95f,.10f,4.2f,.10f,.68f,.55f,.24f,1);
+                    g.cube(x,3.0f,z+1.25f,3.8f,3.8f,.12f,.36f,.45f,.47f,1);
+                    g.cubeRotated(x,1.8f,z-1.35f,3.5f,.24f,.24f,spin,.46f,.51f,.52f,1);
+                }
+                for(int roll=0;roll<8;roll++){
+                    float x=(roll%2==0?-34f:34f),z=center-28f+(roll/2)*16f;
+                    g.cube(x,1.2f,z,2.8f,2.4f,2.8f,.31f,.37f,.39f,1);
+                    g.cubeRotated(x,1.2f,z,2.2f,.16f,.16f,spin,.70f,.54f,.30f,1);
+                }
             }else if(sector==7){
                 // Waste-water treatment: settling tanks, pipe galleries and filtration bays.
                 for(int tank=0;tank<6;tank++){float x=(tank%2==0?-24f:24f),z=center-25f+(tank/2)*20f;g.cube(x,2.1f,z,8f,4.2f,8f,.22f,.29f,.31f,1);g.cube(x,4.25f,z,7.2f,.18f,7.2f,.42f,.49f,.50f,1);g.cube(x,5.0f,z,1.2f,.9f,1.2f,.48f,.57f,.58f,1);}
