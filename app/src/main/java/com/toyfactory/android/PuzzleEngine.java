@@ -81,6 +81,28 @@ public final class PuzzleEngine {
         }
     }
 
+    /** Dispatches a real world target hit through the equipped GrabPack module. */
+    public synchronized boolean interactTarget(int targetId, int toolId) {
+        if (!active || stage >= STAGES) return false;
+        int requiredTool;
+        switch (stage) {
+            case 0: requiredTool = 4; break; // electrical conductor hand
+            case 1: requiredTool = 0; break; // yellow battery hand
+            case 2: requiredTool = 1; break; // pneumatic pressure hand
+            case 3: requiredTool = 1; break; // pressure hand for industrial levers
+            case 4: requiredTool = 1; break; // pressure hand for valves
+            case 5: requiredTool = 0; break; // yellow mechanical grip
+            case 6: requiredTool = targetId == 0 ? 3 : 2; break; // fire / ice
+            case 7: requiredTool = 1; break; // pressure hand for diverters
+            default: return false;
+        }
+        if (toolId != requiredTool) {
+            feedback = "Módulo incompatível. Selecione a mão correta do GrabPack.";
+            return false;
+        }
+        return tap(targetId);
+    }
+
     public synchronized boolean tap(int option) {
         update();
         if (!active || stage >= STAGES || option < 0 || option >= getOptionCount()) return false;
