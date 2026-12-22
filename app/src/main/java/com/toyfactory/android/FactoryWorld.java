@@ -8,7 +8,7 @@ package com.toyfactory.android;
 final class FactoryWorld {
     private FactoryWorld() {}
 
-    static void draw(GameRenderer g, long now) {
+    static void draw(GameRenderer g, long now,float playerZ) {
         float t = now * 0.001f;
         float spin = (t * 72f) % 360f;
         float pulse = .5f + .5f * (float)Math.sin(t * 3.4f);
@@ -153,16 +153,17 @@ final class FactoryWorld {
             g.cubeRotated(0,4.2f,-78.55f,1.65f,.12f,.08f,spin+blade*90f,.55f,.63f,.64f,1);
         }
         g.cube(0,4.2f,-78.42f,.30f,.30f,.18f,.72f,.75f,.72f,1);
-        drawExpandedFactory(g,t,spin,pulse);
+        drawExpandedFactory(g,t,spin,pulse,playerZ);
     }
 
     /** Seven additional 80m districts extend the playable route to eight times its original length. */
-    private static void drawExpandedFactory(GameRenderer g,float t,float spin,float pulse){
+    private static void drawExpandedFactory(GameRenderer g,float t,float spin,float pulse,float playerZ){
         float[] colorsR={.13f,.10f,.16f,.12f,.18f,.12f,.16f};
         float[] colorsG={.18f,.15f,.20f,.17f,.20f,.18f,.17f};
         float[] colorsB={.20f,.22f,.23f,.20f,.21f,.20f,.19f};
         for(int sector=0;sector<7;sector++){
             float center=-120f-sector*80f;
+            if(Math.abs(center-playerZ)>112f)continue;
             g.cube(0,-.28f,center,80f,.55f,80f,colorsR[sector],colorsG[sector],colorsB[sector],1);
             g.cube(0,14.1f,center,80f,.45f,80f,.055f,.075f,.085f,1);
             g.cube(-39.7f,7f,center,.60f,14f,80f,.15f,.20f,.22f,1);
@@ -215,6 +216,7 @@ final class FactoryWorld {
             float side=(slot%2==0)?-1f:1f;
             float x=side*(18f+(slot/2%3)*5.5f);
             float z=-88f-sector*80f-(slot/6)*31f-(slot%3)*3.5f;
+            if(Math.abs(z-playerZ)>112f)continue;
             float scale=(id%10==0)?1.25f:.88f+(id%4)*.08f;
             g.drawFactoryAsset(id,x,.85f,z,scale,(id*37)%360);
         }
