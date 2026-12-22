@@ -208,6 +208,25 @@ final class FactoryWorld {
             g.cube(0,5.7f,center+33.8f,3.6f,.10f,.08f,.10f,.72f,.76f,1);
             g.cube(-36f,10.8f,center+20f,.5f,.5f,.5f,.70f,.16f,.08f,1);
             g.cube(36f,10.8f,center-20f,.5f,.5f,.5f,.08f,.58f,.70f,1);
+            if(sector==1){
+                for(int pod=0;pod<4;pod++){float x=(pod%2==0?-22f:22f),z=center-22f+(pod/2)*42f;g.cube(x,1.5f,z,3.2f,3.0f,3.2f,.10f,.25f,.31f,1);g.cube(x,3.15f,z,2.6f,.22f,2.6f,.30f,.68f,.76f,1);g.cube(x,1.7f,z-1.7f,1.5f,1.8f,.12f,.12f,.62f,.70f,1);}
+            }else if(sector==2){
+                for(int rail=-1;rail<=1;rail+=2){g.cube(rail*4f,.18f,center,.24f,.30f,72f,.48f,.53f,.54f,1);}
+                for(int sleeper=0;sleeper<12;sleeper++)g.cube(0,.05f,center-34f+sleeper*6.1f,9.5f,.18f,.55f,.31f,.27f,.20f,1);
+                g.cube(0,2.35f,center-12f,22f,4.2f,9f,.16f,.23f,.27f,1);
+                g.cube(0,4.55f,center-12f,20f,.18f,8f,.25f,.32f,.35f,1);
+                for(int win=0;win<6;win++)g.cube(-8.5f+win*3.4f,3.0f,center-7.35f,2.1f,1.25f,.08f,.10f,.48f,.56f,1);
+            }else if(sector==3){
+                for(int unit=0;unit<4;unit++){float x=(unit%2==0?-22f:22f),z=center-20f+(unit/2)*40f;g.cube(x,2.3f,z,8f,4.5f,8f,.20f,.27f,.29f,1);for(int coil=0;coil<3;coil++)g.cube(x-2.4f+coil*2.4f,4.8f,z,1.2f,.35f,5.8f,.65f,.43f,.16f,1);g.cube(x,5.25f,z,7f,.18f,6f,.12f,.58f,.48f,1);}
+                g.cube(0,2.0f,center,12f,3.8f,12f,.13f,.20f,.22f,1);
+            }else if(sector==4){
+                for(int pallet=0;pallet<10;pallet++){float x=-30f+(pallet%5)*15f,z=center-25f+(pallet/5)*45f;g.cube(x,.45f,z,4.5f,.65f,4.5f,.42f,.27f,.15f,1);g.cube(x,1.65f,z,3.8f,1.8f,3.8f,.54f,.40f,.22f,1);g.cube(x,2.65f,z,4.0f,.12f,4.0f,.68f,.54f,.31f,1);}
+            }else if(sector==5){
+                g.cube(0,.65f,center,25f,1.3f,20f,.13f,.18f,.20f,1);
+                for(int target=0;target<8;target++){float x=-28f+(target%4)*18f,z=center-24f+(target/4)*42f;g.cube(x,2.0f,z,2.4f,4.0f,2.4f,.30f,.38f,.41f,1);g.cube(x,4.25f,z,1.25f,.22f,.25f,.12f,.62f,.85f,1);}
+            }else if(sector==6){
+                for(int rack=0;rack<8;rack++){float x=(rack%2==0?-30f:30f),z=center-30f+(rack/2)*18f;g.cube(x,2.8f,z,5.5f,5.6f,1.0f,.31f,.40f,.42f,1);for(int shelf=0;shelf<4;shelf++)g.cube(x,1.0f+shelf*1.35f,z-.58f,5.0f,.12f,1.0f,.54f,.42f,.24f,1);}
+            }
         }
         // Eighty separately modeled Blender props, placed along the seven added districts.
         for(int id=0;id<80;id++){
