@@ -32,7 +32,7 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  cube(2.68f,1.25f,-3.85f,.20f,.20f,.20f,.80f,.72f,.35f,1);
  cube(2.28f,1.25f,-3.85f,.60f,.08f,.08f,.55f,.60f,.62f,1);
  // Four industrial levers.
- for(int lever=0;lever<4;lever++){float lx=-.95f+lever*.62f;cube(lx,.78f,-3.15f,.22f,.10f,.24f,.25f,.30f,.32f,1);cube(lx,1.08f,-3.15f,.07f,.55f,.07f,.72f,.55f,.18f,1);cube(lx,1.37f,-3.15f,.22f,.12f,.22f,.88f,.70f,.25f,1);}
+ for(int lever=0;lever<4;lever++){float leverX=-.95f+lever*.62f;cube(leverX,.78f,-3.15f,.22f,.10f,.24f,.25f,.30f,.32f,1);cube(leverX,1.08f,-3.15f,.07f,.55f,.07f,.72f,.55f,.18f,1);cube(leverX,1.37f,-3.15f,.22f,.12f,.22f,.88f,.70f,.25f,1);}
  // Valve manifold and gear housing.
  cube(.85f,.78f,-4.45f,1.30f,.62f,.55f,.23f,.28f,.30f,1);
  for(int valve=0;valve<4;valve++){float vx=.38f+valve*.31f;cube(vx,1.22f,-4.45f,.08f,.42f,.08f,.75f,.42f,.16f,1);cube(vx,1.44f,-4.45f,.28f,.08f,.08f,.82f,.66f,.22f,1);}
