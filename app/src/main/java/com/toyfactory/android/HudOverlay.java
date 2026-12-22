@@ -1,72 +1,17 @@
 package com.toyfactory.android;
-
-import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.RectF;
-import android.view.View;
-
-public final class HudOverlay extends View {
-    private final GameRenderer renderer;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-    public HudOverlay(Context context, GameRenderer renderer) {
-        super(context);
-        this.renderer = renderer;
-        setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        setFocusable(false);
-        setClickable(false);
-    }
-
-    @Override protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        float w = getWidth(), h = getHeight();
-
-        // Minimal crosshair
-        paint.setColor(Color.argb(220, 225, 235, 235));
-        paint.setStrokeWidth(2.2f);
-        float cx = w * 0.5f, cy = h * 0.48f;
-        canvas.drawLine(cx - 8, cy, cx - 3, cy, paint);
-        canvas.drawLine(cx + 3, cy, cx + 8, cy, paint);
-        canvas.drawLine(cx, cy - 8, cx, cy - 3, paint);
-        canvas.drawLine(cx, cy + 3, cx, cy + 8, paint);
-
-        // Contextual subtitle: only appears during a transmission/event
-        String subtitle = renderer.getSubtitle();
-        if (!subtitle.isEmpty()) {
-            float boxW = Math.min(w * 0.82f, 850f);
-            RectF box = new RectF((w - boxW) / 2f, h * 0.79f,
-                    (w + boxW) / 2f, h * 0.91f);
-            paint.setColor(Color.argb(190, 5, 10, 13));
-            canvas.drawRoundRect(box, 12f, 12f, paint);
-            paint.setColor(Color.WHITE);
-            paint.setTextAlign(Paint.Align.CENTER);
-            paint.setTextSize(Math.max(15f, h * 0.026f));
-            canvas.drawText(subtitle, w / 2f, h * 0.86f, paint);
-        }
-
-        // Objective briefly appears, then disappears to preserve exploration
-        String objective = renderer.getObjective();
-        if (!objective.isEmpty()) {
-            paint.setTextAlign(Paint.Align.CENTER);
-            paint.setTextSize(Math.max(17f, h * 0.031f));
-            paint.setColor(Color.argb(235, 224, 232, 224));
-            canvas.drawText(objective, w / 2f, h * 0.16f, paint);
-            paint.setColor(Color.argb(160, 100, 190, 180));
-            paint.setStrokeWidth(2f);
-            canvas.drawLine(w * 0.36f, h * 0.19f, w * 0.64f, h * 0.19f, paint);
-        }
-
-        // Interaction hint, without directional arrows or permanent objective markers
-        paint.setTextAlign(Paint.Align.RIGHT);
-        paint.setTextSize(Math.max(12f, h * 0.021f));
-        paint.setColor(Color.argb(175, 220, 230, 230));
-        canvas.drawText("TOQUE AQUI PARA INTERAGIR", w - 28f, h - 28f, paint);
-        paint.setTextAlign(Paint.Align.LEFT);
-        paint.setColor(Color.argb(150, 205, 215, 215));
-        canvas.drawText("MOVER", 28f, h - 28f, paint);
-
-        postInvalidateDelayed(50L);
-    }
+import android.content.Context;import android.graphics.Canvas;import android.graphics.Color;import android.graphics.Paint;import android.graphics.RectF;import android.view.MotionEvent;import android.view.View;
+public final class HudOverlay extends View{
+ private final GameRenderer renderer;private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final RectF[] options=new RectF[5];private final RectF close=new RectF();
+ public HudOverlay(Context c,GameRenderer r){super(c);renderer=r;setLayerType(View.LAYER_TYPE_HARDWARE,null);setClickable(true);for(int i=0;i<5;i++)options[i]=new RectF();}
+ @Override protected void onDraw(Canvas c){super.onDraw(c);float w=getWidth(),h=getHeight();if(renderer.isPuzzleActive()){drawPuzzle(c,w,h);postInvalidateDelayed(40);return;}
+ p.setColor(Color.argb(220,225,235,235));p.setStrokeWidth(2.2f);float x=w*.5f,y=h*.48f;c.drawLine(x-8,y,x-3,y,p);c.drawLine(x+3,y,x+8,y,p);c.drawLine(x,y-8,x,y-3,p);c.drawLine(x,y+3,x,y+8,p);
+ String s=renderer.getSubtitle();if(!s.isEmpty()){float bw=Math.min(w*.82f,850);RectF b=new RectF((w-bw)/2,h*.79f,(w+bw)/2,h*.91f);p.setColor(Color.argb(190,5,10,13));c.drawRoundRect(b,12,12,p);p.setColor(Color.WHITE);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(Math.max(15,h*.026f));c.drawText(s,w/2,h*.86f,p);}
+ String o=renderer.getObjective();if(!o.isEmpty()){p.setTextAlign(Paint.Align.CENTER);p.setTextSize(Math.max(17,h*.031f));p.setColor(Color.argb(235,224,232,224));c.drawText(o,w/2,h*.16f,p);p.setColor(Color.argb(160,100,190,180));p.setStrokeWidth(2);c.drawLine(w*.36f,h*.19f,w*.64f,h*.19f,p);}
+ p.setTextAlign(Paint.Align.RIGHT);p.setTextSize(Math.max(12,h*.021f));p.setColor(Color.argb(175,220,230,230));c.drawText("TOQUE AQUI PARA INTERAGIR",w-28,h-28,p);p.setTextAlign(Paint.Align.LEFT);p.setColor(Color.argb(150,205,215,215));c.drawText("MOVER",28,h-28,p);postInvalidateDelayed(50);}
+ private void drawPuzzle(Canvas c,float w,float h){p.setColor(Color.argb(205,2,6,10));c.drawRect(0,0,w,h,p);float pw=Math.min(w*.72f,820),ph=h*.64f,l=(w-pw)/2,t=(h-ph)/2;RectF panel=new RectF(l,t,l+pw,t+ph);p.setColor(Color.rgb(12,20,29));c.drawRoundRect(panel,22,22,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(Color.rgb(54,150,164));c.drawRoundRect(panel,22,22,p);p.setStyle(Paint.Style.FILL);
+ p.setTextAlign(Paint.Align.LEFT);p.setFakeBoldText(true);p.setTextSize(Math.max(22,h*.042f));p.setColor(Color.WHITE);c.drawText(renderer.getPuzzleTitle(),l+pw*.07f,t+ph*.19f,p);p.setFakeBoldText(false);p.setTextSize(Math.max(14,h*.023f));p.setColor(Color.rgb(178,196,205));c.drawText(renderer.getPuzzleInstruction(),l+pw*.07f,t+ph*.30f,p);p.setColor(Color.rgb(83,193,196));c.drawText(renderer.getPuzzleProgressText()+"   •   ETAPA "+renderer.getPuzzleProgress()+"/"+renderer.getPuzzleLength(),l+pw*.07f,t+ph*.41f,p);
+ int n=renderer.getPuzzleOptionCount();float gap=pw*.018f,total=pw*.78f,bw=(total-gap*(n-1))/n,start=l+(pw-total)/2,by=t+ph*.52f,bh=ph*.22f;
+ for(int i=0;i<n;i++){options[i].set(start+i*(bw+gap),by,start+i*(bw+gap)+bw,by+bh);p.setColor(Color.rgb(24,55,66));c.drawRoundRect(options[i],12,12,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(Color.rgb(70,173,183));c.drawRoundRect(options[i],12,12,p);p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(Math.max(20,h*.04f));p.setFakeBoldText(true);p.setColor(Color.WHITE);c.drawText(renderer.getPuzzleOptionLabel(i),options[i].centerX(),options[i].centerY()+h*.012f,p);}
+ p.setFakeBoldText(false);p.setTextAlign(Paint.Align.LEFT);p.setTextSize(Math.max(13,h*.021f));p.setColor(Color.rgb(222,190,115));c.drawText(renderer.getPuzzleFeedback(),l+pw*.07f,t+ph*.88f,p);close.set(l+pw*.87f,t+ph*.05f,l+pw*.95f,t+ph*.16f);p.setColor(Color.rgb(72,84,94));c.drawRoundRect(close,9,9,p);p.setColor(Color.WHITE);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(Math.max(16,h*.028f));c.drawText("×",close.centerX(),close.centerY()+h*.009f,p);}
+ @Override public boolean onTouchEvent(MotionEvent e){if(!renderer.isPuzzleActive())return false;if(e.getAction()==MotionEvent.ACTION_UP){float x=e.getX(),y=e.getY();if(close.contains(x,y)){renderer.closePuzzle();invalidate();return true;}for(int i=0;i<renderer.getPuzzleOptionCount();i++)if(options[i].contains(x,y)){renderer.puzzleTap(i);invalidate();return true;}}return true;}
 }
