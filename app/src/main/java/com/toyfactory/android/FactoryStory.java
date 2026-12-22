@@ -1,0 +1,110 @@
+package com.toyfactory.android;
+
+import android.os.SystemClock;
+
+/**
+ * Opening chapter state machine: Doctor transmission, Prototype pursuit,
+ * three one-touch environmental delays, then the Giblet encounter.
+ * All dialogue is subtitle-only. No borrowed character assets are required.
+ */
+final class FactoryStory {
+    private final long startedAt=SystemClock.elapsedRealtime();
+    private long lastTick=startedAt;
+    private long eventUntil=0L;
+    private String event="";
+    private float chaseDistance=17f;
+    private int completedDelays=0;
+    private boolean chaseStarted=false;
+    private boolean gibletFound=false;
+    private boolean nearCatchWarned=false;
+
+    private static final float[] DELAY_Z={-158f,-252f,-346f};
+    private static final String[] DELAY_NAMES={
+            "DESVIO FERROVIÁRIO","FREIO DA ESTEIRA","PORTÃO DE CARGA"
+    };
+
+    void update(float playerDx,float playerDz,float playerZ) {
+        long now=SystemClock.elapsedRealtime();
+        float dt=Math.min(.05f,Math.max(0f,(now-lastTick)/1000f));
+        lastTick=now;
+        long elapsed=(now-startedAt)/1000L;
+        if(elapsed>=27L)chaseStarted=true;
+        if(chaseStarted&&!gibletFound){
+            float playerSpeed=(float)Math.sqrt(playerDx*playerDx+playerDz*playerDz)/Math.max(dt,.001f);
+            float enemySpeed=Math.min(3.55f,2.15f+Math.max(0f,elapsed-27L)*.025f);
+            chaseDistance-= (enemySpeed-playerSpeed)*dt;
+            if(chaseDistance<3.4f){
+                chaseDistance=3.4f;
+                if(!nearCatchWarned){
+                    show("O PROTOTYPE ESTÁ MUITO PERTO! USE O AMBIENTE PARA GANHAR TEMPO.");
+                    nearCatchWarned=true;
+                }
+            }
+            if(chaseDistance>25f)chaseDistance=25f;
+        }
+        if(!gibletFound&&completedDelays>=3&&playerZ<=-405f){
+            gibletFound=true;
+            show("GIBLET: Por aqui! Rápido, antes que ele alcance você!");
+        }
+    }
+
+    boolean interact(float x,float z) {
+        if(!chaseStarted||gibletFound)return false;
+        if(completedDelays>=DELAY_Z.length)return false;
+        float target=DELAY_Z[completedDelays];
+        if(Math.abs(z-target)>5.5f||Math.abs(x)>34f){
+            return false;
+        }
+        String name=DELAY_NAMES[completedDelays];
+        completedDelays++;
+        chaseDistance=Math.min(25f,chaseDistance+13.5f);
+        nearCatchWarned=false;
+        show(name+" ACIONADO — O PROTOTYPE FOI ATRASADO!");
+        return true;
+    }
+
+    boolean canEnterGibletZone(float z) {
+        return z>-405f||completedDelays>=3;
+    }
+
+    boolean isChaseStarted(){return chaseStarted;}
+    boolean isGibletFound(){return gibletFound;}
+    int getCompletedDelays(){return completedDelays;}
+    float getPrototypeZ(float playerZ){return playerZ+chaseDistance;}
+    float getChaseDistance(){return chaseDistance;}
+
+    String getSubtitle(){
+        long t=(SystemClock.elapsedRealtime()-startedAt)/1000L;
+        if(t<4)return "THE DOCTOR: Você acordou. Escute com atenção.";
+        if(t<9)return "THE DOCTOR: A ala médica perdeu contenção. Preciso abrir a saída.";
+        if(t<13)return "THE DOCTOR: Não confie no que estiver usando o sistema de alto-falantes.";
+        if(t<17)return "THE PROTOTYPE: Eu te salvei...";
+        if(t<22)return "THE PROTOTYPE: ...para você virar um brinquedo.";
+        if(t<27)return "THE PROTOTYPE: Mas você me desobedeceu.";
+        if(SystemClock.elapsedRealtime()<eventUntil)return event;
+        if(gibletFound)return "GIBLET: Eu sei uma passagem. Venha comigo!";
+        return "";
+    }
+
+    String getObjective(float playerZ){
+        long t=(SystemClock.elapsedRealtime()-startedAt)/1000L;
+        if(t>=9&&t<15)return "ENCONTRE UMA SAÍDA DA ALA MÉDICA";
+        if(chaseStarted&&!gibletFound){
+            if(completedDelays==0&&playerZ>-158f)return "FUJA — PROCURE O DESVIO FERROVIÁRIO";
+            if(completedDelays==1&&playerZ>-252f)return "ALCANCE O FREIO DA ESTEIRA";
+            if(completedDelays==2&&playerZ>-346f)return "ATIVE O PORTÃO DE CARGA";
+            if(completedDelays>=3)return "ENCONTRE GIBLET";
+        }
+        if(gibletFound)return "SIGA GIBLET PARA FORA DO SETOR";
+        return "";
+    }
+
+    String getInteractionHint(float x,float z){
+        if(!chaseStarted||gibletFound||completedDelays>=3)return "";
+        if(Math.abs(z-DELAY_Z[completedDelays])<9f&&Math.abs(x)<36f)
+            return "TOQUE INTERAGIR: "+DELAY_NAMES[completedDelays];
+        return "";
+    }
+
+    private void show(String text){event=text;eventUntil=SystemClock.elapsedRealtime()+4200L;}
+}
