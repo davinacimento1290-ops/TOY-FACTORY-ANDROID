@@ -158,6 +158,8 @@ final class FactoryWorld {
 
     /** Seven additional 80m districts extend the playable route to eight times its original length. */
     private static void drawExpandedFactory(GameRenderer g,float t,float spin,float pulse,float playerZ){
+        int chaseSteps=g.getStoryDelayCount();
+        float mechanismSpin=chaseSteps>=2?spin*.08f:spin;
         float[] colorsR={.13f,.10f,.16f,.12f,.18f,.12f,.16f};
         float[] colorsG={.18f,.15f,.20f,.17f,.20f,.18f,.17f};
         float[] colorsB={.20f,.22f,.23f,.20f,.21f,.20f,.19f};
@@ -191,7 +193,7 @@ final class FactoryWorld {
                     g.cube(x,1.55f,z,5.4f,3.1f,6.2f,.19f,.25f,.27f,1);
                     g.cube(x,3.25f,z,4.5f,.24f,4.8f,.34f,.42f,.44f,1);
                     g.cube(x,4.2f,z,2.8f,.18f,.22f,.12f,.62f,.68f,1);
-                    g.cubeRotated(x,4.8f,z,1.25f,.12f,.12f,spin*(sector%2==0?1:-1),.64f,.70f,.68f,1);
+                    g.cubeRotated(x,4.8f,z,1.25f,.12f,.12f,mechanismSpin*(sector%2==0?1:-1),.64f,.70f,.68f,1);
                     float pistonY=3.65f+.34f*(float)Math.sin(t*1.4f+sector+machine);
                     g.cube(x,pistonY,z,.52f,.75f,.52f,.70f,.48f,.16f,1);
                 }
@@ -213,24 +215,26 @@ final class FactoryWorld {
             }else if(sector==2){
                 for(int rail=-1;rail<=1;rail+=2){g.cube(rail*4f,.18f,center,.24f,.30f,72f,.48f,.53f,.54f,1);}
                 for(int sleeper=0;sleeper<12;sleeper++)g.cube(0,.05f,center-34f+sleeper*6.1f,9.5f,.18f,.55f,.31f,.27f,.20f,1);
-                g.cube(0,2.35f,center-12f,22f,4.2f,9f,.16f,.23f,.27f,1);
+                float trainZ=chaseSteps>0?center+12f:center-12f;
+                g.cube(0,2.35f,trainZ,22f,4.2f,9f,.16f,.23f,.27f,1);
                 g.cube(0,4.55f,center-12f,20f,.18f,8f,.25f,.32f,.35f,1);
                 for(int win=0;win<6;win++)g.cube(-8.5f+win*3.4f,3.0f,center-7.35f,2.1f,1.25f,.08f,.10f,.48f,.56f,1);
                 g.cube(13f,1.1f,center,2.2f,2.2f,1.2f,.22f,.30f,.32f,1);
-                g.cube(13f,2.35f,center,.18f,.65f,.18f,.78f,.53f,.15f,1);
+                g.cubeRotated(13f,2.35f,center,.18f,.65f,.18f,chaseSteps>0?72f:0f,.78f,.53f,.15f,1);
                 g.cube(13f,2.72f,center,.42f,.18f,.42f,.85f,.68f,.22f,1);
                 g.cube(13f,2.95f,center-.42f,1.2f,.12f,.08f,.12f,.72f,.75f,1);
             }else if(sector==3){
                 for(int unit=0;unit<4;unit++){float x=(unit%2==0?-22f:22f),z=center-20f+(unit/2)*40f;g.cube(x,2.3f,z,8f,4.5f,8f,.20f,.27f,.29f,1);for(int coil=0;coil<3;coil++)g.cube(x-2.4f+coil*2.4f,4.8f,z,1.2f,.35f,5.8f,.65f,.43f,.16f,1);g.cube(x,5.25f,z,7f,.18f,6f,.12f,.58f,.48f,1);}
                 g.cube(0,2.0f,center,12f,3.8f,12f,.13f,.20f,.22f,1);
                 g.cube(-13f,1.1f,center-12f,2.5f,2.2f,1.4f,.24f,.31f,.33f,1);
-                g.cube(-13f,2.35f,center-12f,.16f,.7f,.16f,.82f,.54f,.14f,1);
+                g.cubeRotated(-13f,2.35f,center-12f,.16f,.7f,.16f,chaseSteps>1?72f:0f,.82f,.54f,.14f,1);
                 g.cube(-13f,2.75f,center-12f,.42f,.18f,.42f,.86f,.68f,.22f,1);
             }else if(sector==4){
                 for(int pallet=0;pallet<10;pallet++){float x=-30f+(pallet%5)*15f,z=center-25f+(pallet/5)*45f;g.cube(x,.45f,z,4.5f,.65f,4.5f,.42f,.27f,.15f,1);g.cube(x,1.65f,z,3.8f,1.8f,3.8f,.54f,.40f,.22f,1);g.cube(x,2.65f,z,4.0f,.12f,4.0f,.68f,.54f,.31f,1);}
                 g.cube(13f,1.1f,center-28f,2.6f,2.4f,1.4f,.22f,.29f,.31f,1);
-                g.cube(13f,2.5f,center-28f,.18f,.72f,.18f,.82f,.55f,.14f,1);
+                g.cubeRotated(13f,2.5f,center-28f,.18f,.72f,.18f,chaseSteps>2?72f:0f,.82f,.55f,.14f,1);
                 g.cube(13f,2.9f,center-28f,.44f,.18f,.44f,.86f,.69f,.22f,1);
+                if(chaseSteps>=3)g.cube(0,6.2f,center-32f,70f,12f,.55f,.23f,.31f,.34f,1);
             }else if(sector==5){
                 g.cube(0,.65f,center,25f,1.3f,20f,.13f,.18f,.20f,1);
                 for(int target=0;target<8;target++){float x=-28f+(target%4)*18f,z=center-24f+(target/4)*42f;g.cube(x,2.0f,z,2.4f,4.0f,2.4f,.30f,.38f,.41f,1);g.cube(x,4.25f,z,1.25f,.22f,.25f,.12f,.62f,.85f,1);}
