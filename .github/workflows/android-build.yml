@@ -11,12 +11,18 @@ on:
       - ".github/workflows/android-build.yml"
 permissions:
   contents: read
+concurrency:
+  group: toy-factory-android-main
+  cancel-in-progress: true
 jobs:
   android-debug:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
