@@ -400,9 +400,9 @@ final class FactoryWorld {
         float center=-120f-sector*80f;
         float side=sector%2==0?-1f:1f;
         float localZ=z-(center+8.5f);
-        if(Math.abs(x-side*28f)<=2.30f && localZ>=0f && localZ<=7.92f)
-            return Math.max(0f,Math.min(2.4f,localZ/7.92f*2.4f));
-        if(Math.abs(x-side*28f)<=2.80f && z>=center+16.0f && z<=center+19.4f)
+        if(Math.abs(x-side*28f)<=2.30f && localZ>=0f && localZ<=7.1f)
+            return Math.max(0f,Math.min(2.4f,localZ/7.1f*2.4f));
+        if(Math.abs(x-side*28f)<=2.80f && z>=center+15.5f && z<=center+18.5f)
             return 2.4f;
         return 0f;
     }
