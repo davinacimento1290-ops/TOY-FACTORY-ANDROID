@@ -14,9 +14,34 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  cube(0,2.55f,-5.78f,2.25f,1.38f,.12f,.035f,.045f,.052f,1);cube(0,2.56f,-5.70f,2.02f,1.15f,.025f,.035f,.20f,.25f,1);cube(0,1.78f,-5.72f,.45f,.08f,.20f,.25f,.30f,.31f,1);
  if(!puzzles.isSolved())cube(3.28f,1.55f,-5.78f,1.1f,3,.10f,.12f,.17f,.18f,1);else{cube(3.28f,1.55f,-5.78f,.12f,3,.10f,.12f,.17f,.18f,1);cube(2.62f,1.55f,-5.69f,.18f,.55f,.16f,.10f,.72f,.38f,1);}
  cube(2.62f,1.55f,-5.69f,.18f,.55f,.16f,puzzles.isSolved()?.10f:.38f,.16f,.12f,1);cube(-3.45f,1.15f,-3,.24f,2,.25f,.28f,.33f,.34f,1);cube(-3.45f,2.25f,-3,.32f,.08f,.34f,.55f,.62f,.62f,1);
+ // Physical machinery props for the first factory control room.
+ cube(-3.35f,.75f,-4.25f,.62f,1.45f,.62f,.20f,.27f,.29f,1);
+ cube(-3.35f,1.52f,-4.25f,.48f,.12f,.48f,.83f,.64f,.12f,1);
+ cube(-2.48f,.55f,-4.15f,.42f,.95f,.42f,.28f,.32f,.34f,1);
+ cube(-2.48f,1.08f,-4.15f,.30f,.12f,.30f,.18f,.72f,.82f,1);
+ cube(-1.55f,.32f,-4.15f,.54f,.58f,.48f,.42f,.35f,.20f,1);
+ cube(-1.55f,.64f,-4.15f,.36f,.10f,.34f,.82f,.68f,.18f,1);
+ // Conductor posts and overhead bus.
+ cube(-3.55f,1.35f,-2.15f,.12f,2.7f,.12f,.70f,.75f,.73f,1);
+ cube(-2.75f,1.35f,-2.15f,.12f,2.7f,.12f,.70f,.75f,.73f,1);
+ cube(-1.95f,1.35f,-2.15f,.12f,2.7f,.12f,.70f,.75f,.73f,1);
+ cube(-2.75f,2.72f,-2.15f,1.72f,.10f,.12f,.82f,.60f,.15f,1);
+ // Pressure tank, valve wheel and pneumatic pipework.
+ cube(3.15f,.95f,-3.85f,.72f,1.75f,.72f,.30f,.35f,.37f,1);
+ cube(3.15f,1.88f,-3.85f,.48f,.12f,.48f,.78f,.43f,.12f,1);
+ cube(2.68f,1.25f,-3.85f,.20f,.20f,.20f,.80f,.72f,.35f,1);
+ cube(2.28f,1.25f,-3.85f,.60f,.08f,.08f,.55f,.60f,.62f,1);
+ // Four industrial levers.
+ for(int lever=0;lever<4;lever++){float lx=-.95f+lever*.62f;cube(lx,.78f,-3.15f,.22f,.10f,.24f,.25f,.30f,.32f,1);cube(lx,1.08f,-3.15f,.07f,.55f,.07f,.72f,.55f,.18f,1);cube(lx,1.37f,-3.15f,.22f,.12f,.22f,.88f,.70f,.25f,1);}
+ // Valve manifold and gear housing.
+ cube(.85f,.78f,-4.45f,1.30f,.62f,.55f,.23f,.28f,.30f,1);
+ for(int valve=0;valve<4;valve++){float vx=.38f+valve*.31f;cube(vx,1.22f,-4.45f,.08f,.42f,.08f,.75f,.42f,.16f,1);cube(vx,1.44f,-4.45f,.28f,.08f,.08f,.82f,.66f,.22f,1);}
+ cube(1.95f,.68f,-4.55f,.72f,.88f,.62f,.27f,.31f,.32f,1);
+ cube(1.95f,1.18f,-4.55f,.58f,.10f,.48f,.72f,.50f,.18f,1);
+
  if(puzzles.isSolved()){cube(3.25f,0,-10.4f,2.4f,.25f,9,.10f,.13f,.15f,1);cube(2.05f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(4.45f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(3.25f,4,-10.4f,2.4f,.18f,9,.07f,.09f,.11f,1);cube(3.25f,3.9f,-9.4f,1.4f,.04f,.4f,.15f,.65f,.7f,1);}
  }
- private void update(){float s=2.15f/60,dx=((float)Math.sin(yaw)*my+(float)Math.cos(yaw)*mx)*s,dz=(-(float)Math.cos(yaw)*my+(float)Math.sin(yaw)*mx)*s;cx=clamp(cx+dx,-3.55f,3.55f);cz=clamp(cz+dz,-(puzzles.isSolved()?14.2f:5.25f),4.35f);pitch=clamp(pitch,-.72f,.72f);}
+ private void update(){puzzles.update();float s=2.15f/60,dx=((float)Math.sin(yaw)*my+(float)Math.cos(yaw)*mx)*s,dz=(-(float)Math.cos(yaw)*my+(float)Math.sin(yaw)*mx)*s;cx=clamp(cx+dx,-3.55f,3.55f);cz=clamp(cz+dz,-(puzzles.isSolved()?14.2f:5.25f),4.35f);pitch=clamp(pitch,-.72f,.72f);}
  public void setMovement(float x,float y){mx=x;my=y;}public void addLook(float x,float y){yaw+=x;pitch=clamp(pitch-y,-.72f,.72f);}
  public void interact(){if(puzzles.isActive())return;float tv=(float)Math.sqrt(cx*cx+(cz+5.2f)*(cz+5.2f)),panel=(float)Math.sqrt((cx-2.62f)*(cx-2.62f)+(cz+5.2f)*(cz+5.2f));if(panel<2.5f&&!puzzles.isSolved()){puzzles.open();return;}if(tv<4.8f){show("A transmissão terminou. A tela exibe apenas estática.");return;}show(puzzles.isSolved()?"Acesso médico liberado. Explore o corredor de serviço.":"A porta está trancada. O painel lateral precisa de energia.");}
  public void puzzleTap(int i){puzzles.tap(i);}public void resetGameProgress(){puzzles.resetProgress();}public void closePuzzle(){puzzles.close();}public boolean isPuzzleActive(){return puzzles.isActive();}public String getPuzzleTitle(){return puzzles.getTitle();}public String getPuzzleInstruction(){return puzzles.getInstruction();}public String getPuzzleProgressText(){return puzzles.getProgressText();}public String getPuzzleFeedback(){return puzzles.getFeedback();}public int getPuzzleProgress(){return puzzles.getProgress();}public int getPuzzleLength(){return puzzles.getTargetLength();}public int getPuzzleOptionCount(){return puzzles.getOptionCount();}public String getPuzzleOptionLabel(int i){return puzzles.getOptionLabel(i);}
