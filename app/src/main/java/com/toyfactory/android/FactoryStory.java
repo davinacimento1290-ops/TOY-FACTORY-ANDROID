@@ -123,7 +123,7 @@ final class FactoryStory {
     private void show(String s){event=s;eventUntil=SystemClock.elapsedRealtime()+4200L;}
     private static float clamp(float v,float lo,float hi){return Math.max(lo,Math.min(hi,v));}
 
-    boolean isChaseStarted(){return phase.ordinal()>=Phase.PROTOTYPE_CHASE.ordinal()&&phase.ordinal()<Phase.CONTINUE.ordinal();}
+    boolean isChaseStarted(){return phase.ordinal()>=Phase.PROTOTYPE_CHASE.ordinal();}
     boolean isCutsceneActive(){
         long now=SystemClock.elapsedRealtime();
         return (phase==Phase.MEDICAL_INTRO&&now-startedAt<16000L)
@@ -140,6 +140,10 @@ final class FactoryStory {
     boolean hasFirstGrabPack(){return firstPack&&!secondPack?true:secondPack;}
     boolean hasSecondGrabPack(){return secondPack;}
     boolean isPanelUnlocking(){return panelUnlockAt>0L;}
+    boolean isPanelActive(){return phase==Phase.PANEL_ONE_WAIT||phase==Phase.ELEVATOR_PANEL_WAIT;}
+    float getPanelTargetZ(){return phase==Phase.PANEL_ONE_WAIT?-591.70f:(phase==Phase.ELEVATOR_PANEL_WAIT?-641.78f:0f);}
+    boolean isFirstPanelOpen(){return panelOne;}
+    boolean isSecondPanelOpen(){return panelTwo;}
     boolean isGrabPackDisabled(){return phase==Phase.POWER_FAILURE||phase==Phase.DERAIL||phase==Phase.BLACKOUT||phase==Phase.TITLE||phase==Phase.WAKE||phase==Phase.SECOND_GRABPACK;}
     boolean isElevatorDamaged(){return phase.ordinal()>=Phase.HUGGY_RETURN.ordinal()&&phase.ordinal()<=Phase.TITLE.ordinal();}
     int getCompletedDelays(){return completedDelays;}
@@ -172,6 +176,7 @@ final class FactoryStory {
             case ELEVATOR_PANEL_WAIT:return "CONECTE A MÃO AMARELA AO PAINEL";
             case HUGGY_RETURN:case POWER_FAILURE:case DERAIL:case BLACKOUT:case TITLE:return "";
             case WAKE:case SECOND_GRABPACK:return "ENCONTRE OUTRO GRABPACK";
+            case CONTINUE:return "CONTINUE A EXPLORAÇÃO DA FÁBRICA";
             default:return firstPack?"FUJA DO HUGGY WUGGY":"EXPLORE O COMPLEXO";
         }
     }
