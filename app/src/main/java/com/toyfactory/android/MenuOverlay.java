@@ -102,7 +102,7 @@ public final class MenuOverlay extends View {
 
     private void drawHome(Canvas c, float w, float h) {
         String[] labels = {"CONTINUAR", "NOVO JOGO", "CONFIGURAÇÕES", "CAPÍTULOS", "EXTRAS", "SAIR"};
-        float top = h * .535f, bh = h * .064f, gap = h * .014f;
+        float top = h * .515f, bh = h * .056f, gap = h * .012f;
         for (int i = 0; i < labels.length; i++) {
             float y = top + i * (bh + gap);
             hit[i].set(w * .075f, y, w * .365f, y + bh);
