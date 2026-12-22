@@ -94,7 +94,7 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
   cube(0,-.24f,-552f,32f,.42f,34f,.20f,.22f,.22f,1);cube(0,6.8f,-552f,32f,.32f,34f,.11f,.14f,.16f,1);cube(-15.7f,3.3f,-552f,.45f,6.6f,34f,.25f,.29f,.29f,1);cube(15.7f,3.3f,-552f,.45f,6.6f,34f,.25f,.29f,.29f,1);
   for(int bay=0;bay<5;bay++){float z=-538f-bay*6.5f;cube(-11.5f,3.2f,z,.22f,6.2f,.22f,.34f,.39f,.38f,1);cube(11.5f,3.2f,z,.22f,6.2f,.22f,.34f,.39f,.38f,1);cube(0,6.25f,z,29f,.22f,.25f,.33f,.37f,.36f,1);cube(-7.5f,1.25f,z,4.2f,2.5f,1.1f,.28f,.34f,.35f,1);cube(7.5f,1.25f,z,4.2f,2.5f,1.1f,.28f,.34f,.35f,1);}
   cube(0,1.7f,-557f,1.7f,2.4f,.38f,.16f,.22f,.24f,1);cube(0,2.85f,-556.75f,1.25f,.22f,.12f,.88f,.72f,.20f,1);cube(-.36f,1.85f,-556.70f,.28f,.85f,.18f,.10f,.34f,.88f,1);cube(.36f,1.85f,-556.70f,.28f,.85f,.18f,.90f,.74f,.18f,1);
-  cube(0,2f,-592f,5.8f,4f,.32f,.16f,.19f,.21f,1);cube(0,1.8f,-591.78f,1.2f,1.2f,.08f,.08f,.11f,.13f,1);cube(0,1.8f,-591.70f,.68f,.68f,.05f,.90f,.70f,.12f,1);
+  cube(-3.0f,2f,-592f,.28f,4f,.32f,.16f,.19f,.21f,1);cube(3.0f,2f,-592f,.28f,4f,.32f,.16f,.19f,.21f,1);cube(0,3.92f,-592f,6.2f,.16f,.32f,.16f,.19f,.21f,1);if(!story.isFirstPanelOpen())cube(0,2f,-592f,5.7f,3.7f,.22f,.22f,.27f,.29f,1);cube(0,1.8f,-591.78f,1.2f,1.2f,.08f,.08f,.11f,.13f,1);cube(0,1.8f,-591.70f,.68f,.68f,.05f,.90f,.70f,.12f,1);
   cube(0,2f,-642f,5.8f,4.5f,6f,.15f,.19f,.21f,1);cube(0,1.8f,-641.85f,1.2f,1.2f,.08f,.08f,.11f,.13f,1);cube(0,1.8f,-641.78f,.68f,.68f,.05f,.90f,.70f,.12f,1);
   if(story.isElevatorDamaged()){cube(-2.7f,3.5f,-642f,.18f,1.5f,.18f,.55f,.22f,.12f,1);cube(2.7f,2.8f,-642f,.18f,2.2f,.18f,.55f,.22f,.12f,1);}
   if(story.isPanelUnlocking()){float pulse=.5f+.5f*(float)Math.sin(now*.018f);cube(0,2.65f,-591.62f,.44f,.12f,.04f,.92f,.68f,.14f,1);cube(0,1.0f,-591.62f,.24f,.12f,.04f,.2f+.6f*pulse,.72f,.26f,1);}
@@ -105,6 +105,7 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  public void cycleTool(){if(story.isCutsceneActive())return;equippedTool=(equippedTool+1)%5;show("GRABPACK: "+getToolName());}
  public int getEquippedTool(){return equippedTool;}public void toggleWhiteStar(){whiteStarEnabled=!whiteStarEnabled;if(whiteStarEnabled)purpleStarEnabled=false;show(whiteStarEnabled?"ESTRELA DE LUZ ATIVADA":"ESTRELA DE LUZ DESATIVADA");}public void togglePurpleStar(){purpleStarEnabled=!purpleStarEnabled;if(purpleStarEnabled)whiteStarEnabled=false;show(purpleStarEnabled?"ESTRELA ROXA UV ATIVADA — PROCURE SÍMBOLOS OCULTOS":"ESTRELA ROXA UV DESATIVADA");}public boolean isPurpleStarOn(){return purpleStarEnabled;}public boolean isWhiteStarOn(){return whiteStarEnabled;}
  public String getToolName(){String[] names={"MÃO AMARELA / BATERIAS","MÃO DE PRESSÃO","MÃO DE GELO","MÃO DE FOGO","MÃO ELÉTRICA"};return names[equippedTool];}
+ private boolean aimsAtPanel(float tx,float ty,float tz){float fx=(float)Math.sin(yaw)*(float)Math.cos(pitch),fy=(float)Math.sin(pitch),fz=-(float)Math.cos(yaw)*(float)Math.cos(pitch);float dx=tx-cx,dy=ty-cy,dz=tz-cz;float along=dx*fx+dy*fy+dz*fz;if(along<.25f||along>9f)return false;float d2=dx*dx+dy*dy+dz*dz;float side2=Math.max(0f,d2-along*along);return side2<.75f;}
  private int findAimTarget(){
   if(!puzzles.isActive())return -1;
   float fx=(float)Math.sin(yaw)*(float)Math.cos(pitch),fy=(float)Math.sin(pitch),fz=-(float)Math.cos(yaw)*(float)Math.cos(pitch);
@@ -116,7 +117,7 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  public void fireGrab(){
   if(story.isCutsceneActive())return;
   if(!story.hasFirstGrabPack()||story.isGrabPackDisabled()){show("VOCÊ AINDA NÃO TEM UM GRABPACK FUNCIONAL.");return;}
-  if(story.firePanel(equippedTool,cx,cz)){cableX=cx;cableY=cy;cableZ=cz-2f;cableVisible=true;cableUntil=SystemClock.elapsedRealtime()+2000L;return;}
+  if(story.isPanelActive()){float targetZ=story.getPanelTargetZ();if(!aimsAtPanel(0f,1.8f,targetZ)){show("MIRE DIRETAMENTE NO RECEPTOR DO PAINEL.");return;}if(story.firePanel(equippedTool,cx,cz)){cableX=0f;cableY=1.8f;cableZ=targetZ;cableVisible=true;cableUntil=SystemClock.elapsedRealtime()+2000L;}else{show("O RECEPTOR NÃO ACEITOU ESTA MÃO.");}return;}
   if(!puzzles.isActive()){show("Aproxime-se do painel de controle e interaja.");return;}
   int best=findAimTarget();
   if(best<0){show("Nenhum encaixe no alcance da mão. Mire diretamente no mecanismo.");return;}
