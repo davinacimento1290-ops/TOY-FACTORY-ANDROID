@@ -160,10 +160,10 @@ final class FactoryWorld {
     private static void drawExpandedFactory(GameRenderer g,float t,float spin,float pulse,float playerZ){
         int chaseSteps=g.getStoryDelayCount();
         float mechanismSpin=chaseSteps>=2?spin*.08f:spin;
-        float[] colorsR={.13f,.10f,.16f,.12f,.18f,.12f,.16f};
-        float[] colorsG={.18f,.15f,.20f,.17f,.20f,.18f,.17f};
-        float[] colorsB={.20f,.22f,.23f,.20f,.21f,.20f,.19f};
-        for(int sector=0;sector<7;sector++){
+        float[] colorsR={.13f,.10f,.16f,.12f,.18f,.12f,.16f,.11f,.16f,.12f,.17f,.10f};
+        float[] colorsG={.18f,.15f,.20f,.17f,.20f,.18f,.17f,.19f,.16f,.18f,.15f,.19f};
+        float[] colorsB={.20f,.22f,.23f,.20f,.21f,.20f,.19f,.22f,.20f,.24f,.22f,.23f};
+        for(int sector=0;sector<12;sector++){
             float center=-120f-sector*80f;
             if(Math.abs(center-playerZ)>112f)continue;
             g.cube(0,-.28f,center,80f,.55f,80f,colorsR[sector],colorsG[sector],colorsB[sector],1);
@@ -240,11 +240,30 @@ final class FactoryWorld {
                 for(int target=0;target<8;target++){float x=-28f+(target%4)*18f,z=center-24f+(target/4)*42f;g.cube(x,2.0f,z,2.4f,4.0f,2.4f,.30f,.38f,.41f,1);g.cube(x,4.25f,z,1.25f,.22f,.25f,.12f,.62f,.85f,1);}
             }else if(sector==6){
                 for(int rack=0;rack<8;rack++){float x=(rack%2==0?-30f:30f),z=center-30f+(rack/2)*18f;g.cube(x,2.8f,z,5.5f,5.6f,1.0f,.31f,.40f,.42f,1);for(int shelf=0;shelf<4;shelf++)g.cube(x,1.0f+shelf*1.35f,z-.58f,5.0f,.12f,1.0f,.54f,.42f,.24f,1);}
+            }else if(sector==7){
+                // Waste-water treatment: settling tanks, pipe galleries and filtration bays.
+                for(int tank=0;tank<6;tank++){float x=(tank%2==0?-24f:24f),z=center-25f+(tank/2)*20f;g.cube(x,2.1f,z,8f,4.2f,8f,.22f,.29f,.31f,1);g.cube(x,4.25f,z,7.2f,.18f,7.2f,.42f,.49f,.50f,1);g.cube(x,5.0f,z,1.2f,.9f,1.2f,.48f,.57f,.58f,1);}
+                for(int pipe=0;pipe<5;pipe++)g.cube(-30f+pipe*15f,6.2f,center, .24f,.24f,68f,.36f,.45f,.48f,1);
+            }else if(sector==8){
+                // Cold-storage vault: insulated chambers and sealed access vestibules.
+                for(int bay=0;bay<4;bay++){float x=-27f+bay*18f,z=center-18f;g.cube(x,3.2f,z,14f,6.4f,24f,.18f,.24f,.28f,1);g.cube(x,5.9f,z,12.5f,.18f,21f,.32f,.42f,.47f,1);g.cube(x,2.0f,z-12.15f,3.6f,3.6f,.16f,.12f,.58f,.68f,1);}
+                g.cube(0,1.4f,center+20f,12f,2.8f,8f,.22f,.29f,.32f,1);
+            }else if(sector==9){
+                // Prototype containment wing: observation cells around a secure spine.
+                for(int cell=0;cell<5;cell++){float x=-30f+cell*15f;g.cube(x,3.2f,center-18f,10f,6.4f,18f,.13f,.20f,.23f,1);g.cube(x,3.0f,center-8.8f,7.8f,4.4f,.12f,.12f,.48f,.53f,1);g.cube(x,6.4f,center-18f,10f,.18f,18f,.32f,.39f,.42f,1);}
+                g.cube(0,1.8f,center+18f,15f,3.6f,9f,.18f,.26f,.29f,1);
+            }else if(sector==10){
+                // Robotics maintenance: articulated service gantries and charging docks.
+                for(int arm=0;arm<6;arm++){float x=-30f+arm*12f,z=center-20f+(arm%2)*34f;g.cube(x,4.0f,z,1.0f,8f,1.0f,.36f,.42f,.44f,1);g.cube(x,7.8f,z,7f,.30f,1.0f,.48f,.53f,.54f,1);g.cube(x+2.4f,6.8f,z,2.2f,1.8f,.8f,.18f,.35f,.39f,1);g.cube(x,1.0f,z,4.5f,2f,5f,.18f,.24f,.27f,1);}
+            }else if(sector==11){
+                // Deep logistics terminal: loading docks, cargo lifts and archive intake.
+                for(int dock=0;dock<5;dock++){float x=-30f+dock*15f;g.cube(x,2.5f,center-22f,11f,5f,12f,.20f,.27f,.30f,1);g.cube(x,5.1f,center-22f,10f,.20f,11f,.40f,.47f,.48f,1);g.cube(x,1.0f,center+18f,8f,2f,8f,.34f,.28f,.19f,1);}
+                g.cube(0,4.0f,center+30f,22f,8f,1f,.12f,.18f,.21f,1);
             }
         }
-        // Eighty separately modeled Blender props, placed along the seven added districts.
+        // Eighty separately modeled Blender props, placed across twelve connected districts.
         for(int id=0;id<80;id++){
-            int sector=id/12;
+            int sector=(id*12)/80;
             int slot=id%12;
             float side=(slot%2==0)?-1f:1f;
             float x=side*(18f+(slot/2%3)*5.5f);
@@ -264,7 +283,7 @@ final class FactoryWorld {
         if(z<=-57.5f && z>-60.0f) return Math.abs(x)<2.9f;
         if(z<=-60.0f && z>-79.2f) return Math.abs(x)<7.5f;
         if(z<=-79.2f && z>-81.2f) return Math.abs(x)<2.3f;
-        if(z<=-81.2f && z>=-640f){
+        if(z<=-81.2f && z>=-1040f){
             float offset=(-z-80f)%80f;
             if(offset<1.2f||offset>78.8f)return Math.abs(x)<7.5f;
             return Math.abs(x)<36f;
