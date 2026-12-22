@@ -1,0 +1,156 @@
+package com.toyfactory.android;
+
+/**
+ * First explorable factory block. Geometry is deliberately assembled from
+ * reusable primitives so it stays lightweight on Android GLES 3.0.
+ * Animated machinery is driven by elapsed realtime (never frame-count based).
+ */
+final class FactoryWorld {
+    private FactoryWorld() {}
+
+    static void draw(GameRenderer g, long now) {
+        float t = now * 0.001f;
+        float spin = (t * 72f) % 360f;
+        float pulse = .5f + .5f * (float)Math.sin(t * 3.4f);
+
+        // Main service corridor connecting the medical wing to production.
+        g.cube(0,-.18f,-22f,6.8f,.30f,17.5f,.16f,.19f,.20f,1);
+        g.cube(0,4.25f,-22f,6.8f,.22f,17.5f,.09f,.12f,.14f,1);
+        g.cube(-3.35f,2f,-22f,.18f,4.2f,17.5f,.20f,.25f,.27f,1);
+        g.cube(3.35f,2f,-22f,.18f,4.2f,17.5f,.20f,.25f,.27f,1);
+        for(int i=0;i<6;i++){
+            float z=-15.5f-i*2.65f;
+            g.cube(0,4.05f,z,1.05f,.08f,.42f,.24f,.32f,.34f,1);
+            g.cube(0,3.98f,z,.72f,.035f,.22f,.18f,.68f,.72f,1);
+            g.cube(-2.98f,3.55f,z,.22f,.18f,.22f,.72f,.24f,.12f,1);
+            g.cube(2.98f,3.55f,z,.22f,.18f,.22f,.72f,.24f,.12f,1);
+        }
+        // Exposed pipe runs and structural ribs.
+        for(int i=0;i<7;i++){
+            float z=-16f-i*2.2f;
+            g.cube(-2.45f,3.72f,z,.13f,.13f,2.2f,.38f,.48f,.49f,1);
+            g.cube(2.45f,3.72f,z,.13f,.13f,2.2f,.38f,.48f,.49f,1);
+        }
+
+        // Production hall: broad floor, high ceiling and steel frame.
+        g.cube(0,-.22f,-43.5f,21f,.34f,28f,.19f,.22f,.22f,1);
+        g.cube(0,7.2f,-43.5f,21f,.30f,28f,.10f,.13f,.15f,1);
+        g.cube(-10.45f,3.5f,-43.5f,.30f,7.2f,28f,.19f,.24f,.25f,1);
+        g.cube(10.45f,3.5f,-43.5f,.30f,7.2f,28f,.19f,.24f,.25f,1);
+        g.cube(0,3.5f,-57.35f,21f,7.2f,.30f,.17f,.22f,.24f,1);
+        for(int i=0;i<8;i++){
+            float z=-31f-i*3.35f;
+            g.cube(-9.7f,3.5f,z,.42f,7f,.42f,.30f,.36f,.37f,1);
+            g.cube(9.7f,3.5f,z,.42f,7f,.42f,.30f,.36f,.37f,1);
+            g.cube(0,6.9f,z,19.5f,.25f,.28f,.33f,.39f,.40f,1);
+        }
+
+        // Twin conveyors with rollers and animated drive drums.
+        for(int lane=0;lane<2;lane++){
+            float x=lane==0?-4.4f:4.4f;
+            g.cube(x,.88f,-43.5f,2.0f,.40f,17f,.25f,.30f,.31f,1);
+            g.cube(x,1.12f,-43.5f,1.72f,.10f,16.6f,.12f,.16f,.17f,1);
+            for(int r=0;r<13;r++){
+                float z=-35.8f-r*1.28f;
+                g.cubeRotated(x,.68f,z,1.82f,.12f,.12f,spin,.43f,.49f,.50f,1);
+            }
+            g.cubeRotated(x,1.03f,-35.0f,.52f,.52f,.52f,spin,.54f,.59f,.58f,1);
+            g.cubeRotated(x,1.03f,-52.0f,.52f,.52f,.52f,-spin,.54f,.59f,.58f,1);
+        }
+
+        // Large assembly stations, control consoles and moving gear assemblies.
+        for(int station=0;station<4;station++){
+            float x=-7.0f+station*4.65f;
+            float z=-39.0f-(station%2)*7.0f;
+            g.cube(x,1.15f,z,2.15f,2.25f,2.0f,.25f,.30f,.32f,1);
+            g.cube(x,2.35f,z,1.78f,.16f,1.65f,.36f,.44f,.45f,1);
+            g.cube(x,2.65f,z,1.45f,.38f,.12f,.08f,.13f,.15f,1);
+            g.cube(x-.42f,2.67f,z-.08f,.20f,.12f,.06f,.12f,.78f,.72f,1);
+            g.cube(x,2.67f,z-.08f,.20f,.12f,.06f,.82f,.56f,.14f,1);
+            g.cube(x+.42f,2.67f,z-.08f,.20f,.12f,.06f,.72f,.16f,.12f,1);
+            g.cubeRotated(x,3.35f,z,1.05f,.14f,.14f,spin*(station%2==0?1:-1),.68f,.73f,.72f,1);
+            g.cubeRotated(x,3.35f,z,.14f,1.05f,.14f,spin*(station%2==0?1:-1),.68f,.73f,.72f,1);
+        }
+
+        // Overhead pipe manifold and suspended cable trays.
+        for(int p=0;p<5;p++){
+            float x=-7.5f+p*3.75f;
+            g.cube(x,6.15f,-43.5f,.20f,.20f,25f,.35f,.43f,.45f,1);
+            g.cube(x,5.78f,-43.5f,.10f,.10f,25f,.68f,.43f,.18f,1);
+        }
+        g.cube(0,5.5f,-43.5f,18f,.12f,.22f,.20f,.29f,.32f,1);
+        for(int c=0;c<5;c++){
+            float z=-34f-c*4.5f;
+            g.cube(-8.5f,5.1f,z,.12f,1.1f,.12f,.35f,.40f,.42f,1);
+            g.cube(8.5f,5.1f,z,.12f,1.1f,.12f,.35f,.40f,.42f,1);
+        }
+
+        // Cargo pallets and storage racks placed along the hall edges.
+        for(int row=0;row<3;row++){
+            for(int n=0;n<3;n++){
+                float x=(row%2==0?-8.2f:8.2f)+(n-1)*.72f;
+                float z=-34f-row*7.0f-n*.45f;
+                g.cube(x,.30f,z,.82f,.30f,.82f,.36f,.25f,.16f,1);
+                g.cube(x,.95f,z,.70f,1.05f,.70f,.42f,.34f,.22f,1);
+                g.cube(x,1.50f,z,.72f,.08f,.72f,.55f,.43f,.26f,1);
+            }
+        }
+        // Warning beacons pulse softly; no flashing strobe.
+        g.cube(-9.65f,5.9f,-34f,.34f,.34f,.34f,.55f+.35f*pulse,.12f,.06f,1);
+        g.cube(9.65f,5.9f,-50f,.34f,.34f,.34f,.08f,.42f+.30f*pulse,.72f,1);
+
+        // Side maintenance rooms, open to the main production floor.
+        room(g,-7.0f,-44.0f,6.0f,8.0f,.20f,.25f,.27f);
+        room(g,7.0f,-44.0f,6.0f,8.0f,.22f,.25f,.27f);
+        // Left: chilled storage racks and insulated tanks.
+        for(int i=0;i<3;i++){
+            float z=-41f-i*2.0f;
+            g.cube(-7.2f,1.35f,z,3.8f,.18f,.18f,.42f,.55f,.58f,1);
+            g.cube(-8.8f,2.05f,z, .22f,1.25f,.22f,.38f,.48f,.52f,1);
+            g.cube(-7.2f,2.05f,z, .22f,1.25f,.22f,.38f,.48f,.52f,1);
+            g.cube(-5.6f,2.05f,z, .22f,1.25f,.22f,.38f,.48f,.52f,1);
+        }
+        g.cube(-8.3f,.95f,-47f,1.0f,1.8f,1.0f,.24f,.37f,.43f,1);
+        g.cube(-8.3f,1.95f,-47f,.72f,.16f,.72f,.55f,.72f,.78f,1);
+        // Right: inspection lab with illuminated benches.
+        for(int i=0;i<3;i++){
+            float z=-41f-i*2.0f;
+            g.cube(7.2f,1.1f,z,3.8f,.16f,.75f,.28f,.34f,.36f,1);
+            g.cube(7.2f,1.25f,z-.12f,3.4f,.08f,.50f,.12f,.38f,.42f,1);
+            g.cube(5.6f,1.8f,z,.12f,1.2f,.12f,.45f,.52f,.53f,1);
+            g.cube(8.8f,1.8f,z,.12f,1.2f,.12f,.45f,.52f,.53f,1);
+        }
+        g.cube(7.2f,2.55f,-47f,3.2f,.10f,.45f,.14f,.52f,.58f,1);
+
+        // Final storage wing: a second connected space beyond the assembly hall.
+        g.cube(0,-.20f,-68f,16f,.32f,22f,.16f,.19f,.20f,1);
+        g.cube(0,6.0f,-68f,16f,.22f,22f,.09f,.12f,.14f,1);
+        g.cube(-8f,3f,-68f,.22f,6f,22f,.18f,.23f,.25f,1);
+        g.cube(8f,3f,-68f,.22f,6f,22f,.18f,.23f,.25f,1);
+        g.cube(0,3f,-79f,16f,6f,.22f,.18f,.23f,.25f,1);
+        for(int rack=0;rack<5;rack++){
+            float x=-6.0f+rack*3f;
+            g.cube(x,2.1f,-67f,.18f,4.0f,5.5f,.36f,.43f,.44f,1);
+            for(int shelf=0;shelf<3;shelf++){
+                float y=.9f+shelf*1.25f;
+                g.cube(x,y,-67f,2.6f,.12f,5.5f,.48f,.55f,.54f,1);
+                g.cube(x-.7f,y+.40f,-67f,1.0f,.72f,1.0f,.42f,.30f,.22f,1);
+                g.cube(x+.65f,y+.40f,-67f,1.0f,.72f,1.0f,.32f,.38f,.42f,1);
+            }
+        }
+        // Animated ventilation fans at the end of the storage wing.
+        g.cube(0,4.2f,-78.7f,2.1f,2.1f,.16f,.12f,.17f,.19f,1);
+        for(int blade=0;blade<4;blade++){
+            g.cubeRotated(0,4.2f,-78.55f,1.65f,.12f,.08f,spin+blade*90f,.55f,.63f,.64f,1);
+        }
+        g.cube(0,4.2f,-78.42f,.30f,.30f,.18f,.72f,.75f,.72f,1);
+    }
+
+    private static void room(GameRenderer g,float x,float z,float width,float depth,float r,float gr,float b){
+        g.cube(x,-.16f,z,width,.24f,depth,r*.85f,gr*.85f,b*.85f,1);
+        g.cube(x,4.2f,z,width,.18f,depth,r*.55f,gr*.55f,b*.55f,1);
+        g.cube(x-width/2,2f,z,.16f,4f,depth,r,gr,b,1);
+        g.cube(x+width/2,2f,z,.16f,4f,depth,r,gr,b,1);
+        g.cube(x,2f,z-depth/2,width,4f,.16f,r,gr,b,1);
+    }
+}
