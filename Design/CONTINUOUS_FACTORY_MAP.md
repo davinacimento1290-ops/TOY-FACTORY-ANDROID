@@ -1,108 +1,92 @@
-# Mapa contínuo da fábrica — plano de implementação
+# Mapa contínuo da fábrica — roteiro canônico atualizado
 
-Status: especificação aprovada para orientar a implementação; não representa conteúdo já integrado ao APK.
+Status: **roteiro e organização de mapa atualizados**. Este documento define a ordem narrativa aprovada e o destino de cada complexo. Não declara todos os ambientes como finalizados ou testados.
 
-## Objetivo de design
+## Regra narrativa obrigatória
 
-Construir uma fábrica de brinquedos contínua, explorável e legível, dividida em complexos industriais com identidade visual e função próprias. A progressão deve acontecer por exploração, coleta de baterias/componentes, puzzles físicos com as três mãos do GrabPack e eventos narrativos. Não usar salas vazias repetidas, corredores longos sem propósito ou portas que abrem apenas por distância.
+A abertura deve manter exatamente esta ordem:
 
-## Princípios obrigatórios
+1. O jogador desperta na ala médica e vê a transmissão de The Doctor.
+2. The Doctor desaparece da transmissão; The Prototype surge na cena integrada ao mundo.
+3. A primeira perseguição é de The Prototype, atravessando a ala médica, o corredor de serviço e mecanismos de atraso.
+4. O jogador escapa e chega ao complexo escolar.
+5. O jogador explora a escola e encontra o **primeiro GrabPack** na sala de equipamentos. A coleta exige interação no suporte; não pode acontecer só por atravessar uma coordenada.
+6. **Somente depois da coleta do primeiro GrabPack**, Huggy Wuggy aparece e inicia a perseguição.
+7. O jogador encontra painéis receptores de mão. O painel mostra claramente qual mão é exigida. O primeiro painel usa a mão amarela; a conexão correta inicia uma espera real de 2 segundos antes da abertura da porta.
+8. O jogador corre até o elevador. O interior e a porta devem reagir à chegada de Huggy.
+9. Um segundo receptor fica dentro do elevador. A mão correta precisa ser conectada e a trava aguarda 2 segundos.
+10. Huggy retorna; o sistema elétrico do GrabPack é desativado, o elevador sofre falha e a sequência termina em tela preta.
+11. Surge a cartela **POPPY PLAYTIME 6**.
+12. O jogador desperta em uma câmara de recuperação diferente, sem GrabPack. A HUD mostra **ENCONTRE OUTRO GRABPACK**.
+13. O segundo GrabPack fica em um suporte visível e só é coletado por interação. Depois disso, os controles do equipamento são restaurados e a exploração continua.
 
-- Um único espaço de jogo contínuo, com streaming por setores e sem tela de carregamento entre complexos.
-- Cada complexo possui uma silhueta, paleta, maquinário, iluminação, áudio e objetivo ambiental distintos.
-- O caminho principal é compreensível pelo cenário; objetivos na HUD aparecem brevemente e desaparecem.
-- Rotas opcionais oferecem baterias sobressalentes, registros, atalhos ou recursos, sem criar soft-lock.
-- Toda porta de progressão tem pré-requisitos explícitos, feedback físico e estado salvo.
-- Baterias são itens persistentes de inventário: podem ser carregadas, instaladas em sockets e recuperadas quando o puzzle permitir. Não desaparecer por falha de interação.
-- O jogador nunca fica preso por uma bateria gasta: cada puzzle crítico tem fonte alternativa, bateria de reserva ou retorno acessível.
-- Colisão, navegação, esconderijos e áreas de perseguição são projetados junto com a geometria, não adicionados depois.
-- O mapa deve ser validado em escala real e em dispositivo Android; tamanho de mapa não é sinônimo de área vazia.
+Nenhum encontro com Huggy pode ocorrer antes do primeiro GrabPack. The Prototype continua sendo o primeiro antagonista visto pelo jogador.
 
-## Percurso macro do Capítulo 1
+## Prólogo e coordenadas de referência
 
-A coordenada Z negativa representa avanço para dentro da fábrica. Os intervalos são zonas de planejamento, não dimensões finais.
+O eixo Z negativo representa avanço. As posições abaixo são referências atuais do código e devem ser refinadas durante a validação de colisão e escala.
 
-1. **Ala médica e sala de transmissão (Z 0 a -35):** abertura com The Doctor, visão temporariamente avermelhada/desfocada e aparição cinematográfica do Prototype. Primeira perseguição roteirizada. A rota de fuga leva ao corredor de serviço.
-2. **Corredor de serviço e produção de entrada (Z -35 a -95):** espaço de transição com maquinário ativo, esteiras, plataformas e desvios. O jogador aprende leitura ambiental, portas manuais e interação sem HUD permanente.
-3. **Depósito de ferramentas industriais (Z -95 a -155):** primeiro grande objetivo explorável. Oficina com bancadas, armários, prateleiras, elevador de carga, área de peças e bancada de montagem. O jogador encontra a estrutura do GrabPack e monta o equipamento com componentes espalhados pelo depósito.
-4. **Subestação e distribuição de energia (Z -155 a -245):** transformadores, passarelas, painéis, cabos e gerador. Primeiro puzzle de bateria e roteamento elétrico; a energia liberada abre acessos físicos para produção.
-5. **Complexo de montagem de brinquedos (Z -245 a -355):** prensas, esteiras, braços mecânicos, controle de qualidade e estoque intermediário. Puzzles de sequência de fabricação, desviadores e contrapesos. Introduz a mão de pressão em mecanismos compatíveis.
-6. **Pesquisa e contenção (Z -355 a -475):** laboratórios, observação, salas técnicas e arquivos ambientais. Encontro roteirizado com Lily ou pistas que preparam seu confronto; puzzles combinam energia, alcance e pressão.
-7. **Logística, armazenamento e transporte (Z -475 em diante):** docas, trilhos, elevadores de carga, depósitos altos e acessos a complexos posteriores. Área adequada para perseguições em etapas e atalhos que conectam regiões já visitadas.
+| Região | Faixa aproximada | Função narrativa |
+|---|---:|---|
+| Ala médica | 0 a -15 | Despertar, transmissão do Doctor e aparição do Prototype |
+| Corredor de serviço | -15 a -35 | Primeira fuga e leitura do ambiente |
+| Produção de entrada | -35 a -80 | Esteiras, maquinário e rotas de atraso |
+| Depósito/ligação industrial | -80 a -120 | Transição para os grandes complexos |
+| Complexo escolar | -535 a -570 | Exploração, suporte e coleta do primeiro GrabPack |
+| Corredor da perseguição | -570 a -615 | Painel receptor, trava de 2 segundos e fuga |
+| Elevador | -615 a -660 | Segundo receptor, retorno de Huggy e falha elétrica |
+| Câmara de recuperação | -695 a -740 | Despertar sem equipamento e coleta manual do segundo GrabPack |
 
-## Identidade e conteúdo por complexo
+A escola é uma ala própria de transição dentro do percurso, não um corredor genérico. Deve conter salas de aula, secretaria, oficina escolar, depósito de equipamentos, vestiário técnico, cartazes antigos, armários, mobiliário e uma ligação de serviço para o corredor da perseguição.
 
-### Depósito de ferramentas
-- Bancada central de montagem com animação em primeira pessoa.
-- Peças identificáveis visualmente e por silhueta: estrutura dorsal, carretéis/cabos, conectores e módulos das mãos.
-- Primeira mão disponível após a montagem: azul, para agarrar pontos e transportar componentes leves.
-- Mão amarela e mão de pressão são instaladas/desbloqueadas em etapas narrativas posteriores; não entregar as três no início.
-- Pequena rota opcional superior com componentes extras e um registro de funcionário.
+## Doze complexos industriais
 
-### Subestação
-- Baterias removíveis e sockets claramente diferenciados.
-- Painéis com estados físicos: sem energia, alimentação parcial, circuito concluído.
-- Puzzle de roteamento exige conectar nós dentro do alcance do cabo e contornar obstáculos.
-- Bateria crítica nunca pode ser perdida permanentemente; se cair fora da área jogável, retorna ao último suporte seguro.
+Os doze complexos principais começam depois das áreas de prólogo e se conectam por uma espinha industrial contínua. A câmara de recuperação fica na borda do complexo logístico, antes da continuação da campanha.
 
-### Montagem
-- Esteiras com desvios físicos, prensas animadas com zonas de segurança visíveis e linhas de inspeção.
-- Puzzle de sequência: observar indicadores e configurar os desviadores para encaminhar uma peça específica.
-- Puzzle de pressão: manter uma placa/mecanismo ativo enquanto outro componente é reposicionado.
-- Máquinas desligadas não se movem; máquinas energizadas têm animação, som e colisão coerentes.
+1. **Depósito industrial e montagem do GrabPack** — bancadas, carretéis, módulos de mão, peças sobressalentes, armários e uma rota elevada opcional.
+2. **Subestação de energia** — transformadores, barramentos, cabos, baterias removíveis e salas de controle.
+3. **Fabricação e montagem** — esteiras com desvios físicos, prensas protegidas, braços robóticos e controle de qualidade.
+4. **Laboratório de testes** — câmaras de teste, observação, instrumentos, salas de falha e pistas ambientais.
+5. **Recreação e brinquedos** — salão de atividades, brinquedos articulados, palco, depósitos de adereços e espaços de exploração.
+6. **Complexo escolar** — salas de aula e oficina de equipamentos; primeiro GrabPack e começo da perseguição de Huggy.
+7. **Complexo têxtil** — teares, bobinadeiras, linhas suspensas, rolos de tecido e mecanismos pneumáticos; introduz a mão de pressão.
+8. **Logística e transporte** — docas, trilhos, armazéns, elevadores de carga e câmara de recuperação após a sequência do elevador.
+9. **Pesquisa subterrânea** — laboratórios de contenção, arquivos, câmaras de observação e segredos de luz UV.
+10. **Arquivo médico e experimentos** — registros de testes, enfermarias abandonadas e conexões com a ala médica inicial.
+11. **Núcleo industrial** — máquinas de grande porte, controle central, passarelas e distribuição de energia em escala.
+12. **Instalação do Prototype** — arquitetura assimétrica, áreas mecânicas, observação e encerramento da campanha.
 
-### Pesquisa
-- Puzzles de observação e comparação de pistas, sem sequência aleatória impossível.
-- Painéis e mecanismos reutilizam linguagem visual já ensinada.
-- Encontros de personagem interrompem o fluxo de exploração em momentos roteirizados; esconderijo e busca fazem parte da cena.
+Lily Lovebraids, Mommy Long Legs e The Doctor devem ser posicionados em encontros separados, com preparação ambiental e consequências na progressão. O posicionamento definitivo de Mommy ainda precisa de roteiro próprio. Não antecipar esses encontros na abertura.
 
-### Logística e transporte
-- Trilhos e docas com rotas legíveis e caminhos laterais.
-- Elevadores e portões exigem alimentação, contrapeso ou combinação de mãos.
-- Atalhos abrem retornos entre complexos para evitar backtracking excessivo.
+## Ferramentas e segredos
 
-## Regras das três mãos
+- **Mão azul:** agarrar pontos e objetos compatíveis, puxar alavancas e transportar componentes leves.
+- **Mão amarela:** conduzir energia entre receptores e ativar painéis compatíveis.
+- **Mão de pressão:** operar válvulas, pistões e mecanismos pneumáticos.
+- **Estrela de luz branca:** iluminação geral de áreas escuras.
+- **Estrela UV roxa:** revelar símbolos, marcas e códigos ocultos. Os códigos precisam estar ligados a fechaduras ou puzzles reais; números decorativos não contam como puzzle implementado.
 
-- **Azul:** agarrar pontos e objetos compatíveis, puxar alavancas distantes e transportar componentes. Cabo com alcance máximo, linha de visão e retração.
-- **Amarela:** conduzir energia entre conectores compatíveis e ativar receptores; não substitui bateria nem cria energia.
-- **Pressão:** operar válvulas, placas pneumáticas e mecanismos que exigem força/pressão contínua ou temporizada.
-- Cada mão tem feedback visual/sonoro, animação de disparo/retração e estado de disponibilidade. Puzzles indicam compatibilidade por forma/cor do conector no próprio cenário, sem setas flutuantes permanentes.
+Os objetivos aparecem em texto grande por alguns segundos e desaparecem. O caminho deve ser compreendido por iluminação, arquitetura, sinalização diegética e composição do cenário, sem setas permanentes.
 
-## Modelo de progressão e salvamento
+## Regras de implementação e aceite
 
-Cada complexo possui um estado persistente: descoberto, energia parcial, puzzle ativo, acesso liberado e atalhos abertos. Salvar inventário de baterias, módulos do GrabPack, puzzles concluídos, portas e checkpoints. O carregamento de setor nunca deve apagar estados.
+- Separar estados narrativos, geometria, colisão, interação e persistência; não concentrar a campanha inteira no renderer.
+- Toda coleta exige interação no objeto visível.
+- Toda porta de progressão tem estado físico e pré-requisitos explícitos.
+- A espera de 2 segundos dos receptores usa relógio monotônico e bloqueia a abertura prematura.
+- O jogador não pode atravessar paredes, portas fechadas ou limites de perseguição.
+- A câmara de recuperação precisa ser visualmente distinta do elevador e da escola.
+- Os dois GrabPacks precisam ser objetos visíveis e colecionáveis, com inventário coerente.
+- Os antagonistas precisam de rig, animações de idle/locomoção/perseguição, colisão e estados de busca; uma figura estática não é um inimigo funcional.
+- Cada complexo deve ter silhueta, paleta, maquinário, áudio e composição próprios. Não repetir o mesmo salão com cores diferentes.
+- Otimizar modelos para Android com LOD, orçamento de polígonos, texturas compactadas e carregamento por setor.
+- Validar no Android real: rota completa, colisões, coleta, portas, perseguições, salvamento, memória e estabilidade.
 
-Um puzzle crítico só libera o portão quando todos os pré-requisitos forem satisfeitos. O bloqueio deve ser apresentado por mecanismo visível (trava, luz, painel, elevador sem energia), e não por barreira invisível.
+## Estado de implementação conhecido
 
-## Requisitos de implementação técnica
-
-- Separar dados do mapa, renderização, colisão, interações e progressão; não concentrar toda a lógica em GameRenderer.
-- Criar módulos/setores com limites espaciais, pontos de entrada/saída e volumes de ativação.
-- Streaming por proximidade: carregar setor atual e vizinhos; descarregar somente geometria/props sem estado persistente.
-- Usar Blender para modelagem real de máquinas, prateleiras, painéis, cabos, portas, props e módulos arquitetônicos. Exportar assets otimizados para Android; não usar cubos repetidos como arte final.
-- Renderização OpenGL ES 3.0 com frustum culling, LOD, batching e orçamento de draw calls/memória.
-- Colisão simplificada separada da malha visual; portas móveis atualizam colisão e navegação.
-- Interações por raycast com distância, linha de visão, tipo de mão e pré-requisitos.
-- Evitar alocar buffers temporários por frame; reutilizar buffers e meshes.
-
-## Critérios de aceite do mapa
-
-1. Caminhar do início ao depósito sem atravessar paredes nem cair fora do cenário.
-2. Encontrar e montar o GrabPack sem depender de instruções permanentes na tela.
-3. Pegar, transportar, instalar e recuperar baterias conforme as regras.
-4. Resolver cada puzzle crítico com feedback claro e liberar a passagem correspondente.
-5. Não ser possível atravessar uma porta bloqueada nem ficar preso após gastar/soltar uma bateria.
-6. Retornar a complexos anteriores sem perder portas, itens ou energia já conquistados.
-7. Perseguições têm rota completa, esconderijos alcançáveis e retorno seguro ao fluxo da campanha.
-8. Testar no Android real: estabilidade de FPS, memória, carregamento, colisão, salvamento e ausência de crashes.
-
-## Sequência de trabalho
-
-1. Corrigir a arquitetura de progressão e os estados de porta/bateria.
-2. Modelar e integrar o primeiro trecho jogável: ala médica, fuga, corredor e depósito.
-3. Implementar colisão e navegação desse trecho.
-4. Implementar montagem e uso inicial do GrabPack.
-5. Integrar o puzzle de energia e o primeiro portão.
-6. Expandir para os demais complexos, validando cada trecho antes de adicionar o próximo.
-
-Nenhum item acima deve ser marcado como implementado apenas porque o projeto compila.
+- O código atual contém a linha de fases do Prototype, escola, primeiro GrabPack, Huggy, dois painéis, elevador, cartela e segundo GrabPack.
+- Foi corrigida a coleta automática por coordenada do segundo GrabPack; agora a intenção é exigir interação explícita.
+- Foi adicionada a relocação para uma câmara de recuperação e sua geometria inicial.
+- Os personagens ainda precisam de modelos externos efetivamente obtidos, convertidos e integrados ao renderizador. Os modelos de referência listados no documento de pesquisa não devem ser considerados instalados.
+- O mapa ampliado ainda contém módulos procedurais repetidos e precisa de arte específica por complexo.
+- Nada aqui substitui teste de compilação e execução no dispositivo.
