@@ -109,7 +109,7 @@ def key_pose(frame,values):
 
 def action(name,keys):
     bpy.context.view_layer.objects.active=arm;arm.select_set(True)
-    act=bpy.data.actions.new(name);arm.animation_data_create();arm.animation_data.action=act
+    for pose_bone in arm.pose.bones:\n        pose_bone.rotation_mode="XYZ";pose_bone.rotation_euler=(0.0,0.0,0.0)\n    act=bpy.data.actions.new(name);arm.animation_data_create();arm.animation_data.action=act
     for frame,pose in keys:key_pose(frame,pose)
     for fc in act.fcurves:
         for kp in fc.keyframe_points:kp.interpolation="BEZIER"
