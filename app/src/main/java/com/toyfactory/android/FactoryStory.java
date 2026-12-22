@@ -102,6 +102,7 @@ final class FactoryStory {
     }
 
     boolean canEnterGibletZone(float z) {
+        if((phase==Phase.SCHOOL_APPROACH||phase==Phase.SCHOOL_SEARCH)&&!firstPack&&z<-557.5f)return false;
         if(phase==Phase.PROTOTYPE_CHASE && completedDelays<3){
             if(z<=DELAY_Z[0]+2f&&completedDelays<1)return false;
             if(z<=DELAY_Z[1]+2f&&completedDelays<2)return false;
