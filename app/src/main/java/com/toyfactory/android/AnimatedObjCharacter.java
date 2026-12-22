@@ -19,12 +19,15 @@ final class AnimatedObjCharacter {
     private static final class Clip {
         final float[][][] frames;
         final long durationMs;
-        Clip(float[][][] frames,long durationMs){this.frames=frames;this.durationMs=durationMs;}
+        final boolean loop;
+        Clip(float[][][] frames,long durationMs,boolean loop){this.frames=frames;this.durationMs=durationMs;this.loop=loop;}
     }
     private final ObjMesh[] parts;
     private final Map<String,Clip> clips=new HashMap<>();
     private final float[] model=new float[16],delta=new float[16],combined=new float[16];
     private final float[] tint={.42f,.32f,.48f};
+    private String activeAnimation="";
+    private long animationStartedAt;
 
     private AnimatedObjCharacter(ObjMesh[] parts){this.parts=parts;}
 
@@ -58,7 +61,7 @@ final class AnimatedObjCharacter {
                 }
             }
             long duration=source.optLong("duration",30)*1000L/Math.max(1,source.optInt("fps",24));
-            character.clips.put(name,new Clip(matrices,Math.max(1L,duration)));
+            character.clips.put(name,new Clip(matrices,Math.max(1L,duration),source.optBoolean("loop",true)));
         }
         if(character.clips.isEmpty())throw new IllegalStateException("Character has no animation clips");
         return character;
@@ -69,7 +72,10 @@ final class AnimatedObjCharacter {
         Clip clip=clips.get(animation);
         if(clip==null)clip=clips.get("idle");
         if(clip==null)return;
-        float phase=(elapsedMs%clip.durationMs)/(float)clip.durationMs;
+        if(!animation.equals(activeAnimation)){activeAnimation=animation;animationStartedAt=elapsedMs;}
+        long clipTime=Math.max(0L,elapsedMs-animationStartedAt);
+        float phase=clip.loop?(clipTime%clip.durationMs)/(float)clip.durationMs:
+                Math.min(1f,clipTime/(float)clip.durationMs);
         float framePosition=phase*(clip.frames.length-1);
         int a=(int)framePosition,b=Math.min(clip.frames.length-1,a+1);
         float blend=framePosition-a;
