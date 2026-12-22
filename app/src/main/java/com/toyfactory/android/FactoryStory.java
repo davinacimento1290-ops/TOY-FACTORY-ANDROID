@@ -8,7 +8,7 @@ import android.os.SystemClock;
  * All dialogue is subtitle-only. No borrowed character assets are required.
  */
 final class FactoryStory {
-    private final long startedAt=SystemClock.elapsedRealtime();
+    private long startedAt=SystemClock.elapsedRealtime();
     private long lastTick=startedAt;
     private long eventUntil=0L;
     private String event="";
@@ -18,7 +18,7 @@ final class FactoryStory {
     private boolean gibletFound=false;
     private boolean nearCatchWarned=false;
 
-    private static final float[] DELAY_Z={-158f,-252f,-346f};
+    private static final float[] DELAY_Z={-278f,-372f,-468f};
     private static final String[] DELAY_NAMES={
             "DESVIO FERROVIÁRIO","FREIO DA ESTEIRA","PORTÃO DE CARGA"
     };
@@ -42,7 +42,7 @@ final class FactoryStory {
             }
             if(chaseDistance>25f)chaseDistance=25f;
         }
-        if(!gibletFound&&completedDelays>=3&&playerZ<=-405f){
+        if(!gibletFound&&completedDelays>=3&&playerZ<=-535f){
             gibletFound=true;
             show("GIBLET: Por aqui! Rápido, antes que ele alcance você!");
         }
@@ -64,8 +64,10 @@ final class FactoryStory {
     }
 
     boolean canEnterGibletZone(float z) {
-        return z>-405f||completedDelays>=3;
+        return z>-535f||completedDelays>=3;
     }
+
+    void reset(){startedAt=SystemClock.elapsedRealtime();lastTick=startedAt;eventUntil=0L;event="";chaseDistance=17f;completedDelays=0;chaseStarted=false;gibletFound=false;nearCatchWarned=false;}
 
     boolean isChaseStarted(){return chaseStarted;}
     boolean isPrototypeVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)>=13000L;}
@@ -91,9 +93,9 @@ final class FactoryStory {
         long t=(SystemClock.elapsedRealtime()-startedAt)/1000L;
         if(t>=9&&t<15)return "ENCONTRE UMA SAÍDA DA ALA MÉDICA";
         if(chaseStarted&&!gibletFound){
-            if(completedDelays==0&&playerZ>-158f)return "FUJA — PROCURE O DESVIO FERROVIÁRIO";
-            if(completedDelays==1&&playerZ>-252f)return "ALCANCE O FREIO DA ESTEIRA";
-            if(completedDelays==2&&playerZ>-346f)return "ATIVE O PORTÃO DE CARGA";
+            if(completedDelays==0&&playerZ>-278f)return "FUJA — PROCURE O DESVIO FERROVIÁRIO";
+            if(completedDelays==1&&playerZ>-372f)return "ALCANCE O FREIO DA ESTEIRA";
+            if(completedDelays==2&&playerZ>-468f)return "ATIVE O PORTÃO DE CARGA";
             if(completedDelays>=3)return "ENCONTRE GIBLET";
         }
         if(gibletFound)return "SIGA GIBLET PARA FORA DO SETOR";
