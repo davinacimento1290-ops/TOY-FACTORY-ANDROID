@@ -141,7 +141,7 @@ final class FactoryStory {
     boolean hasSecondGrabPack(){return secondPack;}
     boolean isPanelUnlocking(){return panelUnlockAt>0L;}
     boolean isPanelActive(){return phase==Phase.PANEL_ONE_WAIT||phase==Phase.ELEVATOR_PANEL_WAIT;}
-    float getPanelTargetZ(){return phase==Phase.PANEL_ONE_WAIT?-591.70f:(phase==Phase.ELEVATOR_PANEL_WAIT?-641.78f:0f);}
+    float getPanelTargetZ(){return phase==Phase.PANEL_ONE_WAIT?-591.70f:(phase==Phase.ELEVATOR_PANEL_WAIT?-644.78f:0f);}
     boolean isFirstPanelOpen(){return panelOne;}
     boolean isSecondPanelOpen(){return panelTwo;}
     boolean isGrabPackDisabled(){return phase==Phase.POWER_FAILURE||phase==Phase.DERAIL||phase==Phase.BLACKOUT||phase==Phase.TITLE||phase==Phase.WAKE||phase==Phase.SECOND_GRABPACK;}
