@@ -11,14 +11,14 @@ final class FactorySectorSet {
     static final String[] NAMES = {
         "DEPÓSITO E OFICINA DO GRABPACK",
         "SUBESTAÇÃO DE ENERGIA",
-        "MONTAGEM DE BRINQUEDOS",
-        "CONTROLE DE QUALIDADE",
-        "PESQUISA E CONTENÇÃO",
-        "CENTRO DE RECREAÇÃO",
+        "FABRICAÇÃO E MONTAGEM",
+        "LABORATÓRIO DE TESTES",
+        "RECREAÇÃO E BRINQUEDOS",
+        "COMPLEXO ESCOLAR",
         "COMPLEXO TÊXTIL",
-        "LOGÍSTICA FERROVIÁRIA",
-        "ARQUIVOS SUBTERRÂNEOS",
-        "MANUTENÇÃO ROBÓTICA",
+        "LOGÍSTICA E TRANSPORTE",
+        "PESQUISA SUBTERRÂNEA",
+        "ARQUIVO MÉDICO",
         "NÚCLEO INDUSTRIAL",
         "INSTALAÇÃO DO PROTÓTIPO"
     };
@@ -30,12 +30,12 @@ final class FactorySectorSet {
             case 1: power(g, center, t, pulse); break;
             case 2: assembly(g, center, spin, t); break;
             case 3: quality(g, center, pulse); break;
-            case 4: research(g, center, t); break;
-            case 5: recreation(g, center, t); break;
+            case 4: recreation(g, center, t); break;
+            case 5: school(g, center); break;
             case 6: textile(g, center, spin); break;
             case 7: logistics(g, center, spin, chaseSteps); break;
-            case 8: archives(g, center); break;
-            case 9: robotics(g, center, t, spin); break;
+            case 8: research(g, center, t); break;
+            case 9: medical(g, center); break;
             case 10: core(g, center, t); break;
             case 11: prototype(g, center, pulse); break;
             default: break;
@@ -140,6 +140,42 @@ final class FactorySectorSet {
             g.cube(x,5.8f,z+16f,1.2f,11.6f,1.2f,.36f,.42f,.43f,1);
             g.cubeRotated(x,11.2f,z+16f,8f,.45f,.6f,
                 (float)Math.sin(t*.35f+i)*8f,.58f,.46f,.28f,1);
+        }
+    }
+
+    private static void school(GameRenderer g,float z) {
+        // Aged classrooms, teacher boards and locker banks; the main aisle stays open.
+        for(int room=0;room<3;room++) {
+            float rz=z-22f+room*20f;
+            g.cube(-24f,3.2f,rz,10f,6.4f,.20f,.30f,.36f,.35f,1);
+            g.cube(24f,3.2f,rz,10f,6.4f,.20f,.30f,.36f,.35f,1);
+            g.cube(-24f,2.0f,rz-5.8f,6.2f,2.2f,.16f,.08f,.24f,.28f,1);
+            g.cube(24f,2.0f,rz-5.8f,6.2f,2.2f,.16f,.08f,.24f,.28f,1);
+        }
+        for(int locker=0;locker<10;locker++) {
+            float x=-25f+locker*5.5f;
+            g.cube(x,1.45f,z+29f,1.25f,2.9f,.72f,.25f,.32f,.34f,1);
+            g.cube(x,1.45f,z+28.60f,.06f,2.45f,.04f,.58f,.62f,.60f,1);
+        }
+        for(int row=0;row<2;row++)for(int desk=0;desk<4;desk++) {
+            float x=-12f+desk*8f,zz=z-5f+row*5f;
+            g.cube(x,.88f,zz,2.5f,.18f,1.5f,.42f,.34f,.23f,1);
+            g.cube(x,.43f,zz,.12f,.72f,.12f,.27f,.30f,.31f,1);
+            g.cube(x+.95f,.43f,zz,.12f,.72f,.12f,.27f,.30f,.31f,1);
+        }
+    }
+
+    private static void medical(GameRenderer g,float z) {
+        for(int cabinet=0;cabinet<6;cabinet++) {
+            float x=-30f+cabinet*12f;
+            g.cube(x,2.2f,z-18f,5f,4.4f,2f,.32f,.39f,.40f,1);
+            g.cube(x,4.45f,z-18f,4.6f,.12f,1.8f,.55f,.40f,.22f,1);
+        }
+        for(int bed=0;bed<3;bed++) {
+            float x=-18f+bed*18f;
+            g.cube(x,.72f,z+12f,3.4f,.28f,7f,.72f,.75f,.72f,1);
+            g.cube(x,1.35f,z+9f,3.4f,1.0f,.25f,.38f,.43f,.45f,1);
+            g.cube(x,1.18f,z+12f,2.8f,.12f,5.8f,.82f,.84f,.78f,1);
         }
     }
 
