@@ -150,6 +150,10 @@ def write_obj(obj,path,rest_world):
             a,b,c=[i+1 for i in tri.vertices];f.write("f %d %d %d\n"%(a,b,c))
     ev.to_mesh_clear()
 
+# Capture the true neutral pose as the reference for every exported clip.
+arm.animation_data.action=None
+for pose_bone in arm.pose.bones:
+    pose_bone.rotation_mode="XYZ";pose_bone.rotation_euler=(0.0,0.0,0.0)
 bpy.context.scene.frame_set(1);bpy.context.view_layer.update()
 rest={o.name:o.matrix_world.copy() for o in parts}
 records=[]
@@ -162,7 +166,9 @@ actions={"idle":idle,"walk":walk,"run":run,"search":search,"reveal":reveal,"chas
 clips={}
 scene=bpy.context.scene
 for key,act in actions.items():
-    arm.animation_data.action=act;scene.frame_set(1);bpy.context.view_layer.update()
+    arm.animation_data.action=act
+    arm.animation_data.action_slot=act.slots[0]
+    scene.frame_set(1);bpy.context.view_layer.update()
     frames=[]
     for frame in range(1,32,2):
         scene.frame_set(frame);bpy.context.view_layer.update();transforms=[]
