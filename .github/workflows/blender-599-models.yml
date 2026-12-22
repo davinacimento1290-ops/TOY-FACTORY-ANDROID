@@ -1,54 +1,67 @@
-name: Blender 599 Model Library
+name: Blender 599 Model Library and New Production Groups
 on:
   workflow_dispatch:
   push:
     paths:
       - "Blender/Scripts/build_599_model_library.py"
+      - "Blender/Scripts/build_new_production_groups.py"
       - ".github/workflows/blender-599-models.yml"
 permissions:
   contents: read
 jobs:
-  build-599-models:
+  build-model-libraries:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Download main branch source snapshot
+        run: |
+          curl -L --retry 3 --retry-delay 2 --fail --silent --show-error \
+            https://api.github.com/repos/davinacimento1290-ops/TOY-FACTORY-ANDROID/tarball/main \
+            -o /tmp/toy-factory-source.tar.gz
+          tar -xzf /tmp/toy-factory-source.tar.gz --strip-components=1
       - name: Install Blender
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
-      - name: Generate 599 Blender models
+      - name: Generate 599 Blender model library
         env:
           TOY_FACTORY_EXPORT_DIR: Exports/ModelLibrary
         run: |
           mkdir -p Exports/ModelLibrary
           blender --background --python Blender/Scripts/build_599_model_library.py
-      - name: Verify model library
+      - name: Generate 120 new production-group models
+        run: |
+          blender --background --python Blender/Scripts/build_new_production_groups.py
+      - name: Verify model libraries
         run: |
           set -e
           test -s Exports/ModelLibrary/ToyFactory_599_Models.blend
           test -s Exports/ModelLibrary/ToyFactory_599_Models.glb
           test -s Exports/ModelLibrary/ToyFactory_599_Manifest.json
+          test -s app/src/main/assets/factory_new_manifest.json
           python3 - <<'PY'
           import json
-          p="Exports/ModelLibrary/ToyFactory_599_Manifest.json"
-          data=json.load(open(p,encoding="utf-8"))
-          models=data["models"]
-          assert data["asset_count"] == 599, data["asset_count"]
-          assert len(models) == 599, len(models)
-          assert len({m["name"] for m in models}) == 599
-          assert len({m["id"] for m in models}) == 599
-          assert len(data["sectors"]) == 12
-          assert all(m["triangles"] > 0 for m in models)
-          print("VERIFIED: 599 unique named meshes across 12 sectors")
-          print("Triangles:", sum(m["triangles"] for m in models))
+          a=json.load(open("Exports/ModelLibrary/ToyFactory_599_Manifest.json",encoding="utf-8"))
+          b=json.load(open("app/src/main/assets/factory_new_manifest.json",encoding="utf-8"))
+          assert a["asset_count"] == 599 and len(a["models"]) == 599
+          assert len({m["name"] for m in a["models"]}) == 599
+          assert len({m["id"] for m in a["models"]}) == 599
+          assert len(a["sectors"]) == 12
+          assert all(m["triangles"] > 0 for m in a["models"])
+          assert b["asset_count"] == 120 and len(b["models"]) == 120
+          assert len(set(m["file"] for m in b["models"])) == 120
+          assert len(set(m["group"] for m in b["models"])) == 6
+          assert all(m["triangles"] > 0 for m in b["models"])
+          print("VERIFIED 599 base meshes + 120 new-group meshes across 12 sectors")
           PY
-          ls -lh Exports/ModelLibrary
-      - name: Upload Blender source and model library
+          test "$(find app/src/main/assets -maxdepth 1 -name 'factory_new_*.obj' | wc -l)" -eq 120
+      - name: Upload Blender source and generated libraries
         uses: actions/upload-artifact@v4
         with:
-          name: toy-factory-599-blender-models
-          path: Exports/ModelLibrary/
+          name: toy-factory-expanded-blender-models
+          path: |
+            Exports/ModelLibrary/
+            app/src/main/assets/factory_new_*.obj
+            app/src/main/assets/factory_new_manifest.json
           if-no-files-found: error
           retention-days: 30
