@@ -264,6 +264,7 @@ final class FactoryWorld {
                 for(int dock=0;dock<5;dock++){float x=-30f+dock*15f;g.cube(x,2.5f,center-22f,11f,5f,12f,.20f,.27f,.30f,1);g.cube(x,5.1f,center-22f,10f,.20f,11f,.40f,.47f,.48f,1);g.cube(x,1.0f,center+18f,8f,2f,8f,.34f,.28f,.19f,1);}
                 g.cube(0,4.0f,center+30f,22f,8f,1f,.12f,.18f,.21f,1);
             }
+            FactorySectorSet.draw(g,sector,center,t,spin,pulse,chaseSteps);
         }
         // Eighty separately modeled Blender props, placed across twelve connected districts.
         for(int id=0;id<80;id++){
