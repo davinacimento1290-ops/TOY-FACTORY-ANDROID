@@ -29,6 +29,7 @@ final class FactoryStory {
     private boolean firstPack;
     private boolean secondPack;
     private boolean wakeRelocated;
+    private boolean inRecoveryWing;
     private boolean panelOne;
     private boolean panelTwo;
     private long panelUnlockAt;
@@ -121,7 +122,7 @@ final class FactoryStory {
     void reset(){
         phase=Phase.MEDICAL_INTRO;startedAt=SystemClock.elapsedRealtime();phaseAt=startedAt;lastTick=startedAt;
         event="";eventUntil=0;prototypeDistance=17f;huggyDistance=19f;completedDelays=0;
-        nearCatchWarned=false;firstPack=false;secondPack=false;wakeRelocated=false;panelOne=false;panelTwo=false;panelUnlockAt=0;
+        nearCatchWarned=false;firstPack=false;secondPack=false;wakeRelocated=false;inRecoveryWing=false;panelOne=false;panelTwo=false;panelUnlockAt=0;
     }
     private void change(Phase p,String message){phase=p;phaseAt=SystemClock.elapsedRealtime();panelUnlockAt=0L;if(message!=null&&!message.isEmpty())show(message);}
     private void show(String s){event=s;eventUntil=SystemClock.elapsedRealtime()+4200L;}
@@ -143,8 +144,9 @@ final class FactoryStory {
     boolean isTitleCard(){return phase==Phase.TITLE;}
     boolean hasFirstGrabPack(){return firstPack&&!secondPack?true:secondPack;}
     boolean hasSecondGrabPack(){return secondPack;}
+    boolean isInRecoveryWing(){return inRecoveryWing;}
     boolean consumeWakeRelocation(){
-        if(phase==Phase.WAKE&&!wakeRelocated){wakeRelocated=true;return true;}
+        if(phase==Phase.WAKE&&!wakeRelocated){wakeRelocated=true;inRecoveryWing=true;return true;}
         return false;
     }
     boolean isPanelUnlocking(){return panelUnlockAt>0L;}
