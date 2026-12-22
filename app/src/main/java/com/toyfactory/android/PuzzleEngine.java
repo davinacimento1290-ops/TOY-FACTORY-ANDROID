@@ -77,7 +77,9 @@ public final class PuzzleEngine {
     public synchronized void update() {
         if (pressureRunning && SystemClock.elapsedRealtime() >= pressureEndsAt) {
             pressureRunning = false;
-            feedback = "A pressão acabou. Reative o sistema para tentar novamente.";
+            pressureLocked = false;
+            pressure = 0f;
+            feedback = "A pressão acabou. O tanque despressurizou; tente novamente.";
         }
     }
 
@@ -294,6 +296,8 @@ public final class PuzzleEngine {
     public synchronized boolean isActive() { return active; }
     public synchronized boolean isSolved() { return stage >= STAGES; }
     public synchronized int getStage() { return stage; }
+    public synchronized boolean isBatteryHeld() { return batteryHeld; }
+    public synchronized int getPressurePercent() { return Math.round(pressure); }
     public synchronized int getProgress() { return progress; }
     public synchronized int getTargetLength() {
         if (stage == 0) return CIRCUIT_ROUTE.length;
