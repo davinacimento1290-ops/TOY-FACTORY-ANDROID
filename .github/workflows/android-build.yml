@@ -7,6 +7,7 @@ on:
       - "Blender/Scripts/build_menu_mascot.py"
       - "Blender/Scripts/build_factory_assets.py"
       - "Blender/Scripts/build_80_models.py"
+      - "Blender/Scripts/build_new_production_groups.py"
       - "build.gradle"
       - "settings.gradle"
       - "gradle.properties"
@@ -45,11 +46,14 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 blender --background --python Blender/Scripts/build_menu_mascot.py
           LIBGL_ALWAYS_SOFTWARE=1 blender --background --python Blender/Scripts/build_factory_assets.py
           LIBGL_ALWAYS_SOFTWARE=1 blender --background --python Blender/Scripts/build_80_models.py
+          LIBGL_ALWAYS_SOFTWARE=1 blender --background --python Blender/Scripts/build_new_production_groups.py
           test -s app/src/main/res/drawable-nodpi/menu_mascot.png
           test -s app/src/main/assets/factory_machine.obj
           test -s app/src/main/assets/factory_fan.obj
           test -s app/src/main/assets/factory_prop_manifest.json
           test "$(find app/src/main/assets -maxdepth 1 -name 'factory_prop_*.obj' | wc -l)" -eq 80
+          test "$(find app/src/main/assets -maxdepth 1 -name 'factory_new_*.obj' | wc -l)" -eq 120
+          test -s app/src/main/assets/factory_new_manifest.json
           # The committed WebP is the Android drawable. The PNG is only a CI render check.
           rm -f app/src/main/res/drawable-nodpi/menu_mascot.png
       - name: Configure Android SDK
