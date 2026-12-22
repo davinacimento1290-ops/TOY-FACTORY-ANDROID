@@ -146,6 +146,8 @@ final class FactoryStory {
     boolean isSecondPanelOpen(){return panelTwo;}
     boolean isGrabPackDisabled(){return phase==Phase.POWER_FAILURE||phase==Phase.DERAIL||phase==Phase.BLACKOUT||phase==Phase.TITLE||phase==Phase.WAKE||phase==Phase.SECOND_GRABPACK;}
     boolean isElevatorDamaged(){return phase.ordinal()>=Phase.HUGGY_RETURN.ordinal()&&phase.ordinal()<=Phase.TITLE.ordinal();}
+    float getElevatorShakeX(){if(phase!=Phase.HUGGY_RETURN&&phase!=Phase.POWER_FAILURE&&phase!=Phase.DERAIL)return 0f;return (float)Math.sin((SystemClock.elapsedRealtime()-phaseAt)*.025f)*.10f;}
+    float getElevatorShakeY(){if(phase!=Phase.HUGGY_RETURN&&phase!=Phase.POWER_FAILURE&&phase!=Phase.DERAIL)return 0f;return (float)Math.sin((SystemClock.elapsedRealtime()-phaseAt)*.041f)*.055f;}
     int getCompletedDelays(){return completedDelays;}
     float getChaseDistance(){return phase.ordinal()<Phase.HUGGY_CHASE.ordinal()?prototypeDistance:huggyDistance;}
     float getPrototypeZ(float z){return z+prototypeDistance;}
