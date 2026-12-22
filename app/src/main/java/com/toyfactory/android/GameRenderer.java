@@ -66,7 +66,8 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
   cube(-.48f,2.18f,-5.60f,.16f,.55f,.08f,.55f,.58f,.56f,1);
   cube(.48f,2.18f,-5.60f,.16f,.55f,.08f,.55f,.58f,.56f,1);
  }
- private void drawPrototype(float x,float z,long now,String animation){if(prototypeCharacter==null)return;prototypeCharacter.draw(vp,pos,norm,mvpLoc,modelLoc,colorLoc,x,0f,z,now,animation);}\n private void drawGiblet(long now){
+ private void drawPrototype(float x,float z,long now,String animation){if(prototypeCharacter==null)return;prototypeCharacter.draw(vp,pos,norm,mvpLoc,modelLoc,colorLoc,x,0f,z,now,animation);}
+ private void drawGiblet(long now){
   float t=now*.001f;float bob=(float)Math.sin(t*3.2f)*.06f;
   float x=0f,z=-544f;
   cube(x,.92f+bob,z,.92f,1.25f,.66f,.52f,.34f,.12f,1);
