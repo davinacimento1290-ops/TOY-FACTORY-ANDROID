@@ -52,14 +52,6 @@ public final class PuzzleEngine {
         pressureLocked = prefs.getBoolean(KEY_PRESSURE, false);
         pressureRunning = false;
         if (stage >= 2) pressureLocked = true;
-        if (stage >= 3) loadBooleans(KEY_LEVERS, levers, LEVER_TARGET);
-        if (stage >= 4) loadInts(KEY_VALVES, valves, VALVE_TARGET);
-        if (stage >= 5) loadInts(KEY_GEARS, gears, GEAR_TARGET);
-        if (stage >= 6) {
-            hotPart = true;
-            coldPart = true;
-        }
-        if (stage >= 7) loadBooleans(KEY_CONVEYOR, conveyor, CONVEYOR_TARGET);
     }
 
     public synchronized void open() {
