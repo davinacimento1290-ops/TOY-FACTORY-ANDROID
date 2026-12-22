@@ -156,7 +156,7 @@ final class FactoryWorld {
         drawExpandedFactory(g,t,spin,pulse,playerZ);
     }
 
-    /** Seven additional 80m districts extend the playable route to eight times its original length. */
+    /** Twelve additional 80m districts extend the playable route to thirteen times its original length. */
     private static void drawExpandedFactory(GameRenderer g,float t,float spin,float pulse,float playerZ){
         int chaseSteps=g.getStoryDelayCount();
         float mechanismSpin=chaseSteps>=2?spin*.08f:spin;
@@ -170,7 +170,7 @@ final class FactoryWorld {
             g.cube(0,14.1f,center,80f,.45f,80f,.055f,.075f,.085f,1);
             g.cube(-39.7f,7f,center,.60f,14f,80f,.15f,.20f,.22f,1);
             g.cube(39.7f,7f,center,.60f,14f,80f,.15f,.20f,.22f,1);
-            // Broad, aligned openings keep all eight districts physically connected.
+            // Broad, aligned openings keep all twelve districts physically connected.
             for(float edge:new float[]{center-40f,center+40f}){
                 g.cube(-24f,7f,edge,32f,14f,.45f,.12f,.17f,.19f,1);
                 g.cube(24f,7f,edge,32f,14f,.45f,.12f,.17f,.19f,1);
@@ -185,6 +185,10 @@ final class FactoryWorld {
                 g.cube(-29f,11.3f,z,.10f,.10f,15f,.75f,.40f,.14f,1);
                 g.cube(29f,11.3f,z,.10f,.10f,15f,.75f,.40f,.14f,1);
             }
+            // Two functional side rooms per district, with real door openings into the main spine.
+            float roomR=.16f+.015f*(sector%3),roomG=.22f+.012f*(sector%4),roomB=.25f+.01f*(sector%5);
+            roomModule(g,-28f,center+8f,18f,22f,roomR,roomG,roomB);
+            roomModule(g,28f,center+8f,18f,22f,roomR,roomG,roomB);
             // Distinct sector machinery and animation, with a wide central traversal lane.
             for(int side=-1;side<=1;side+=2){
                 for(int machine=0;machine<3;machine++){
@@ -272,6 +276,25 @@ final class FactoryWorld {
             float scale=(id%10==0)?1.25f:.88f+(id%4)*.08f;
             g.drawFactoryAsset(id,x,.85f,z,scale,(id*37)%360);
         }
+    }
+
+    /** Enclosed service room with a 4.2m doorway facing the central corridor. */
+    private static void roomModule(GameRenderer g,float x,float z,float width,float depth,float r,float gr,float b){
+        g.cube(x,-.02f,z,width,.20f,depth,r*.78f,gr*.78f,b*.78f,1);
+        g.cube(x,6.25f,z,width,.20f,depth,r*.55f,gr*.55f,b*.55f,1);
+        g.cube(x-width*.5f,3.1f,z,.22f,6.2f,depth,r,gr,b,1);
+        g.cube(x+width*.5f,3.1f,z,.22f,6.2f,depth,r,gr,b,1);
+        g.cube(x,3.1f,z-depth*.5f,width,6.2f,.22f,r,gr,b,1);
+        g.cube(x,3.1f,z+depth*.5f,width,6.2f,.22f,r,gr,b,1);
+        float inner=x<0?x+width*.5f:x-width*.5f;
+        float segment=(depth-4.2f)*.5f;
+        float offset=(4.2f+segment)*.5f;
+        g.cube(inner,3.1f,z-offset,.22f,6.2f,segment,r,gr,b,1);
+        g.cube(inner,3.1f,z+offset,.22f,6.2f,segment,r,gr,b,1);
+        // Door header and industrial frame identify the room entrance without floating markers.
+        g.cube(inner,5.95f,z,.32f,.28f,4.5f,.34f,.42f,.44f,1);
+        g.cube(inner,3.0f,z-2.18f,.32f,6.0f,.18f,.34f,.42f,.44f,1);
+        g.cube(inner,3.0f,z+2.18f,.32f,6.0f,.18f,.34f,.42f,.44f,1);
     }
 
     static boolean isWalkable(float x,float z) {
