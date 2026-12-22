@@ -52,6 +52,8 @@ jobs:
           test -s app/src/main/res/drawable-nodpi/menu_mascot.png
           test -s app/src/main/assets/factory_machine.obj
           test -s app/src/main/assets/factory_fan.obj
+          test "$(find app/src/main/assets -maxdepth 1 -name 'sector_arch_*.obj' | wc -l)" -eq 12
+          for sector in $(seq -w 0 11); do test -s "app/src/main/assets/sector_arch_${sector}.obj"; done
           test -s app/src/main/assets/factory_prop_manifest.json
           test "$(find app/src/main/assets -maxdepth 1 -name 'factory_prop_*.obj' | wc -l)" -eq 80
           test "$(find app/src/main/assets -maxdepth 1 -name 'factory_new_*.obj' | wc -l)" -eq 120
