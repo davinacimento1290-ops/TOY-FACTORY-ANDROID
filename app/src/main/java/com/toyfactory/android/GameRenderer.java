@@ -4,7 +4,7 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  private static final String VS="#version 300 es\nin vec3 aPosition;in vec3 aNormal;uniform mat4 uMvp;uniform mat4 uModel;out vec3 vNormal;void main(){gl_Position=uMvp*vec4(aPosition,1.0);vNormal=mat3(uModel)*aNormal;}";
  private static final String FS="#version 300 es\nprecision mediump float;in vec3 vNormal;uniform vec4 uColor;out vec4 fragColor;void main(){float l=.48+.52*max(dot(normalize(vNormal),normalize(vec3(-.35,.85,.4))),0.0);fragColor=vec4(uColor.rgb*l,uColor.a);}";
  private final float[] proj=new float[16],view=new float[16],vp=new float[16],model=new float[16],mvp=new float[16];private final FloatBuffer vb;private final PuzzleEngine puzzles;
- private int program,pos,norm,mvpLoc,modelLoc,colorLoc;private volatile float mx,my,yaw,pitch;private float cx=0,cy=1.62f,cz=3.3f;private long started,eventUntil;private volatile String event="";
+ private int program,pos,norm,mvpLoc,modelLoc,colorLoc;private volatile float mx,my,yaw,pitch;private float cx=0,cy=1.62f,cz=3.3f;private long started,eventUntil,cableUntil;private volatile String event="";private int equippedTool=4;private float cableX,cableY,cableZ;private boolean cableVisible;private final float[][] completedCircuit=new float[5][3];private int completedCircuitCount;
  public GameRenderer(Context c){puzzles=new PuzzleEngine(c);vb=ByteBuffer.allocateDirect(CUBE.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();vb.put(CUBE).position(0);}
  @Override public void onSurfaceCreated(GL10 g,EGLConfig c){program=makeProgram(VS,FS);pos=GLES30.glGetAttribLocation(program,"aPosition");norm=GLES30.glGetAttribLocation(program,"aNormal");mvpLoc=GLES30.glGetUniformLocation(program,"uMvp");modelLoc=GLES30.glGetUniformLocation(program,"uModel");colorLoc=GLES30.glGetUniformLocation(program,"uColor");GLES30.glEnable(GLES30.GL_DEPTH_TEST);GLES30.glClearColor(.018f,.026f,.035f,1);started=SystemClock.elapsedRealtime();}
  @Override public void onSurfaceChanged(GL10 g,int w,int h){GLES30.glViewport(0,0,Math.max(1,w),Math.max(1,h));Matrix.perspectiveM(proj,0,68f,(float)Math.max(1,w)/Math.max(1,h),.08f,100);}
@@ -39,15 +39,52 @@ public final class GameRenderer implements GLSurfaceView.Renderer{
  cube(1.95f,.68f,-4.55f,.72f,.88f,.62f,.27f,.31f,.32f,1);
  cube(1.95f,1.18f,-4.55f,.58f,.10f,.48f,.72f,.50f,.18f,1);
 
+ // Distinct interactive gear teeth and conveyor diverter housings.
+ for(int gear=0;gear<3;gear++){float gx=1.65f+gear*.30f;cube(gx,1.18f,-4.55f,.22f,.22f,.22f,.68f,.58f,.24f,1);}
+ for(int diverter=0;diverter<4;diverter++){float dx=-1.35f+diverter*.62f;cube(dx,.88f,-1.55f,.32f,.22f,.36f,.30f,.38f,.38f,1);cube(dx,1.05f,-1.55f,.08f,.32f,.08f,.75f,.58f,.18f,1);}
+ if(puzzles.isActive()&&puzzles.getStage()==0){for(int n=0;n<3;n++)cube(-3.55f+n*.8f,1.35f,-2.15f,.22f,.22f,.22f,.12f,.78f,.88f,1);}
+ if(puzzles.isActive()&&puzzles.getStage()==1&&!puzzles.isSolved())cube(-3.35f,1.72f,-4.25f,.22f,.22f,.22f,.92f,.70f,.12f,1);
+ if(cableVisible&&SystemClock.elapsedRealtime()<cableUntil){float hx=cx+(float)Math.sin(yaw)*.28f+.22f,hy=cy-.20f,hz=cz-(float)Math.cos(yaw)*.28f;drawCable(hx,hy,hz,cableX,cableY,cableZ);}
  if(puzzles.isSolved()){cube(3.25f,0,-10.4f,2.4f,.25f,9,.10f,.13f,.15f,1);cube(2.05f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(4.45f,2,-10.4f,.18f,4,9,.12f,.16f,.18f,1);cube(3.25f,4,-10.4f,2.4f,.18f,9,.07f,.09f,.11f,1);cube(3.25f,3.9f,-9.4f,1.4f,.04f,.4f,.15f,.65f,.7f,1);}
  }
  private void update(){puzzles.update();float s=2.15f/60,dx=((float)Math.sin(yaw)*my+(float)Math.cos(yaw)*mx)*s,dz=(-(float)Math.cos(yaw)*my+(float)Math.sin(yaw)*mx)*s;cx=clamp(cx+dx,-3.55f,3.55f);cz=clamp(cz+dz,-(puzzles.isSolved()?14.2f:5.25f),4.35f);pitch=clamp(pitch,-.72f,.72f);}
  public void setMovement(float x,float y){mx=x;my=y;}public void addLook(float x,float y){yaw+=x;pitch=clamp(pitch-y,-.72f,.72f);}
+ public void cycleTool(){equippedTool=(equippedTool+1)%5;show("GRABPACK: "+getToolName());}
+ public int getEquippedTool(){return equippedTool;}
+ public String getToolName(){String[] names={"MÃO AMARELA / BATERIAS","MÃO DE PRESSÃO","MÃO DE GELO","MÃO DE FOGO","MÃO ELÉTRICA"};return names[equippedTool];}
+ public void fireGrab(){
+  if(!puzzles.isActive()){show("Aproxime-se do painel de controle e interaja.");return;}
+  float fx=(float)Math.sin(yaw)*(float)Math.cos(pitch),fy=(float)Math.sin(pitch),fz=-(float)Math.cos(yaw)*(float)Math.cos(pitch);
+  int count=puzzles.getOptionCount(),best=-1;float bestDistance=99f;
+  for(int i=0;i<count;i++){float[] q=targetPosition(puzzles.getStage(),i);float dx=q[0]-cx,dy=q[1]-cy,dz=q[2]-cz;float d=(float)Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>9.0f||d<.2f)continue;float dot=(dx*fx+dy*fy+dz*fz)/d;if(dot>.965f&&d<bestDistance){best=i;bestDistance=d;}}
+  if(best<0){show("Nenhum encaixe no alcance da mão. Mire diretamente no mecanismo.");return;}
+  float[] q=targetPosition(puzzles.getStage(),best);cableX=q[0];cableY=q[1];cableZ=q[2];cableVisible=true;cableUntil=SystemClock.elapsedRealtime()+900;
+  boolean ok=puzzles.interactTarget(best,equippedTool);
+  if(ok){if(puzzles.getStage()==1&&best==0)show("BATERIA RECOLHIDA — leve até o encaixe.");else show("GRABPACK CONECTADO.");if(puzzles.getStage()==0){int n=puzzles.getProgress();if(n>0&&completedCircuitCount<5){completedCircuit[completedCircuitCount][0]=q[0];completedCircuit[completedCircuitCount][1]=q[1];completedCircuit[completedCircuitCount][2]=q[2];completedCircuitCount=n;}}}
+  else {show(puzzles.getFeedback());if(puzzles.getStage()==0)completedCircuitCount=0;}
+ }
+ private float[] targetPosition(int stage,int id){
+  switch(stage){
+   case 0:{float[][] a={{-3.55f,1.35f,-2.15f},{-2.75f,1.35f,-2.15f},{-1.95f,1.35f,-2.15f},{0f,1.78f,-5.72f},{3.15f,.95f,-3.85f}};return a[id];}
+   case 1:{float[][] a={{-3.35f,1.52f,-4.25f},{2.65f,1.63f,-2.2f}};return a[id];}
+   case 2:{float[][] a={{2.28f,1.25f,-3.85f},{2.68f,1.25f,-3.85f},{3.15f,.95f,-3.85f}};return a[id];}
+   case 3:return new float[]{-.95f+id*.62f,1.37f,-3.15f};
+   case 4:return new float[]{.38f+id*.31f,1.44f,-4.45f};
+   case 5:return new float[]{1.65f+id*.30f,1.18f,-4.55f};
+   case 6:return id==0?new float[]{-2.48f,1.08f,-4.15f}:new float[]{-1.55f,.64f,-4.15f};
+   case 7:return new float[]{-1.35f+id*.62f,.90f,-1.55f};
+   default:return new float[]{0,0,0};
+  }
+ }
  public void interact(){if(puzzles.isActive())return;float tv=(float)Math.sqrt(cx*cx+(cz+5.2f)*(cz+5.2f)),panel=(float)Math.sqrt((cx-2.62f)*(cx-2.62f)+(cz+5.2f)*(cz+5.2f));if(panel<2.5f&&!puzzles.isSolved()){puzzles.open();return;}if(tv<4.8f){show("A transmissão terminou. A tela exibe apenas estática.");return;}show(puzzles.isSolved()?"Acesso médico liberado. Explore o corredor de serviço.":"A porta está trancada. O painel lateral precisa de energia.");}
  public void puzzleTap(int i){puzzles.tap(i);}public void resetGameProgress(){puzzles.resetProgress();}public void closePuzzle(){puzzles.close();}public boolean isPuzzleActive(){return puzzles.isActive();}public String getPuzzleTitle(){return puzzles.getTitle();}public String getPuzzleInstruction(){return puzzles.getInstruction();}public String getPuzzleProgressText(){return puzzles.getProgressText();}public String getPuzzleFeedback(){return puzzles.getFeedback();}public int getPuzzleProgress(){return puzzles.getProgress();}public int getPuzzleLength(){return puzzles.getTargetLength();}public int getPuzzleOptionCount(){return puzzles.getOptionCount();}public String getPuzzleOptionLabel(int i){return puzzles.getOptionLabel(i);}
  private void show(String s){event=s;eventUntil=SystemClock.elapsedRealtime()+3500;}
  public String getSubtitle(){long t=(SystemClock.elapsedRealtime()-started)/1000;if(t>=3&&t<10)return "O DOUTOR: Se está me ouvindo, mantenha a calma. A ala foi isolada.";if(t>=10&&t<14)return "O DOUTOR: Encontre uma maneira de se curar. Não confie no sistema.";return SystemClock.elapsedRealtime()<eventUntil?event:"";}
  public String getObjective(){long t=(SystemClock.elapsedRealtime()-started)/1000;if(t>=10&&t<16)return "ENCONTRE UMA MANEIRA DE SE CURAR";return !puzzles.isSolved()&&cz<-3.5f?"INVESTIGUE O PAINEL AO LADO DA PORTA":"";}
+ private void drawCable(float ax,float ay,float az,float bx,float by,float bz){
+  float[] v={ax,ay,az,bx,by,bz};FloatBuffer b=ByteBuffer.allocateDirect(v.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();b.put(v).position(0);
+  GLES30.glUseProgram(program);Matrix.setIdentityM(model,0);Matrix.multiplyMM(mvp,0,vp,0,model,0);GLES30.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);GLES30.glUniformMatrix4fv(modelLoc,1,false,model,0);GLES30.glUniform4f(colorLoc,.95f,.68f,.16f,1f);GLES30.glLineWidth(5f);GLES30.glEnableVertexAttribArray(pos);GLES30.glVertexAttribPointer(pos,3,GLES30.GL_FLOAT,false,0,b);GLES30.glDisableVertexAttribArray(norm);GLES30.glDrawArrays(GLES30.GL_LINES,0,2);GLES30.glEnableVertexAttribArray(norm);
+ }
  private void cube(float x,float y,float z,float sx,float sy,float sz,float r,float gr,float b,float a){Matrix.setIdentityM(model,0);Matrix.translateM(model,0,x,y,z);Matrix.scaleM(model,0,sx,sy,sz);Matrix.multiplyMM(mvp,0,vp,0,model,0);GLES30.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);GLES30.glUniformMatrix4fv(modelLoc,1,false,model,0);GLES30.glUniform4f(colorLoc,r,gr,b,a);vb.position(0);GLES30.glEnableVertexAttribArray(pos);GLES30.glEnableVertexAttribArray(norm);GLES30.glVertexAttribPointer(pos,3,GLES30.GL_FLOAT,false,24,vb);vb.position(3);GLES30.glVertexAttribPointer(norm,3,GLES30.GL_FLOAT,false,24,vb);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,36);}
  private static int makeProgram(String v,String f){int vs=shader(GLES30.GL_VERTEX_SHADER,v),fs=shader(GLES30.GL_FRAGMENT_SHADER,f),p=GLES30.glCreateProgram();GLES30.glAttachShader(p,vs);GLES30.glAttachShader(p,fs);GLES30.glLinkProgram(p);int[] ok=new int[1];GLES30.glGetProgramiv(p,GLES30.GL_LINK_STATUS,ok,0);if(ok[0]==0){String log=GLES30.glGetProgramInfoLog(p);GLES30.glDeleteProgram(p);throw new IllegalStateException(log);}GLES30.glDeleteShader(vs);GLES30.glDeleteShader(fs);return p;}
  private static int shader(int type,String src){int s=GLES30.glCreateShader(type);GLES30.glShaderSource(s,src);GLES30.glCompileShader(s);int[] ok=new int[1];GLES30.glGetShaderiv(s,GLES30.GL_COMPILE_STATUS,ok,0);if(ok[0]==0){String log=GLES30.glGetShaderInfoLog(s);GLES30.glDeleteShader(s);throw new IllegalStateException(log);}return s;}
