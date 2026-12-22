@@ -76,6 +76,7 @@ final class FactoryStory {
     void reset(){startedAt=SystemClock.elapsedRealtime();lastTick=startedAt;eventUntil=0L;event="";chaseDistance=17f;completedDelays=0;chaseStarted=false;gibletFound=false;nearCatchWarned=false;}
 
     boolean isChaseStarted(){return chaseStarted;}
+    boolean isDoctorVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)<13000L;}
     boolean isPrototypeVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)>=13000L;}
     boolean isGibletFound(){return gibletFound;}
     int getCompletedDelays(){return completedDelays;}
@@ -84,9 +85,10 @@ final class FactoryStory {
 
     String getSubtitle(){
         long t=(SystemClock.elapsedRealtime()-startedAt)/1000L;
-        if(t<4)return "THE DOCTOR: Você acordou. Escute com atenção.";
-        if(t<9)return "THE DOCTOR: A ala médica perdeu contenção. Preciso abrir a saída.";
-        if(t<13)return "THE DOCTOR: Não confie no que estiver usando o sistema de alto-falantes.";
+        if(t<3)return "VOCÊ: Doutor? Onde eu estou?";
+        if(t<7)return "THE DOCTOR: Você está na ala médica. Escute com atenção.";
+        if(t<10)return "VOCÊ: O que aconteceu comigo?";
+        if(t<13)return "THE DOCTOR: Encontre uma saída. Espere... há alguém atrás de você!";
         if(t<17)return "THE PROTOTYPE: Eu te salvei...";
         if(t<22)return "THE PROTOTYPE: ...para você virar um brinquedo.";
         if(t<27)return "THE PROTOTYPE: Mas você me desobedeceu.";
