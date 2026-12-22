@@ -31,7 +31,7 @@ final class FactoryStory {
         if(elapsed>=27L)chaseStarted=true;
         if(chaseStarted&&!gibletFound){
             float playerSpeed=(float)Math.sqrt(playerDx*playerDx+playerDz*playerDz)/Math.max(dt,.001f);
-            float enemySpeed=Math.min(3.55f,2.15f+Math.max(0f,elapsed-27L)*.025f);
+            float enemySpeed=Math.min(4.3f,2.5f+Math.max(0f,elapsed-27L)*.025f);
             chaseDistance-= (enemySpeed-playerSpeed)*dt;
             if(chaseDistance<3.4f){
                 chaseDistance=3.4f;
