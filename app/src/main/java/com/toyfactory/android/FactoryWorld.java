@@ -72,6 +72,8 @@ final class FactoryWorld {
             g.cubeRotated(x,3.35f,z,.14f,1.05f,.14f,spin*(station%2==0?1:-1),.68f,.73f,.72f,1);
         }
 
+        g.drawBlenderMachine(-7.0f,.18f,-39.0f,.66f,0f);
+
         // Overhead pipe manifold and suspended cable trays.
         for(int p=0;p<5;p++){
             float x=-7.5f+p*3.75f;
@@ -138,7 +140,8 @@ final class FactoryWorld {
                 g.cube(x+.65f,y+.40f,-67f,1.0f,.72f,1.0f,.32f,.38f,.42f,1);
             }
         }
-        // Animated ventilation fans at the end of the storage wing.
+        // Blender-made fan housing; Java animates the rotor blades independently.
+        g.drawBlenderFan(0,4.2f,-78.7f,.82f,0f);
         g.cube(0,4.2f,-78.7f,2.1f,2.1f,.16f,.12f,.17f,.19f,1);
         for(int blade=0;blade<4;blade++){
             g.cubeRotated(0,4.2f,-78.55f,1.65f,.12f,.08f,spin+blade*90f,.55f,.63f,.64f,1);
