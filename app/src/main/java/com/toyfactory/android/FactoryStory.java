@@ -79,7 +79,7 @@ final class FactoryStory {
     boolean isPrototypeVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)>=13000L;}
     boolean isGibletFound(){return gibletFound;}
     int getCompletedDelays(){return completedDelays;}
-    float getPrototypeZ(float playerZ){return playerZ+(chaseStarted?chaseDistance:7f);}
+    float getPrototypeZ(float playerZ){return playerZ+chaseDistance;}
     float getChaseDistance(){return chaseDistance;}
 
     String getSubtitle(){
