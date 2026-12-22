@@ -140,7 +140,7 @@ def build_sector_architectures():
                 parts.append(sector_box("Stair baluster",
                     (rx,blender_y,height+.43),(.10,.10,.88),.025))
         parts.append(sector_box("Upper stair landing",
-            (stair_x,-17.5,2.52),(5.6,3.8,.34),.07))
+            (stair_x,-17.0,2.52),(5.6,2.8,.34),.07))
         # Continuous handrails follow the stair slope and protect the landing.
         for rail_side in (-1,1):
             rx=stair_x+rail_side*2.18
@@ -163,7 +163,7 @@ def build_sector_architectures():
                     parts.append(sector_box("Crate corner strap",
                         (bx+dx,by-.87,bz),(.08,.06,1.55),.018))
         # Repeated structural language gives each complex scale without closing the route.
-        for x in (-34.0,-15.0,15.0,34.0):
+        for x in (-34.0,34.0):
             parts.append(sector_box("Steel support column",
                 (x,0,6.0),(.38,70.0,12.0),.045))
             parts.append(sector_box("Column foot",
