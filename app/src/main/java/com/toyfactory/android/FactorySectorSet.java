@@ -40,6 +40,21 @@ final class FactorySectorSet {
             case 11: prototype(g, center, pulse); break;
             default: break;
         }
+        if(g.isPurpleStarOn()) drawHiddenPassword(g,sector,center);
+    }
+
+    private static void drawHiddenPassword(GameRenderer g,int sector,float z) {
+        int code=(sector*137+428)%1000;
+        int a=code/100,b=(code/10)%10,c=code%10;
+        drawDigit(g,a,-.72f,z);drawDigit(g,b,0f,z);drawDigit(g,c,.72f,z);
+        g.cube(0f,2.05f,z-.10f,.18f,.18f,.06f,.68f,.24f,.96f,1);
+    }
+
+    private static void drawDigit(GameRenderer g,int value,float x,float z) {
+        final int[][] segments={{0,1,2,3,4,5},{1,2},{0,1,6,4,3},{0,1,6,2,3},{5,6,1,2},{0,5,6,2,3},{0,5,6,4,3,2},{0,1,2},{0,1,2,3,4,5,6},{0,1,2,3,5,6}};
+        boolean[] on=new boolean[7];for(int id:segments[value])on[id]=true;
+        float[][] pos={{0f,2.62f},{.18f,2.44f},{.18f,2.20f},{0f,2.02f},{-.18f,2.20f},{-.18f,2.44f},{0f,2.32f}};
+        for(int i=0;i<7;i++)if(on[i]){boolean horizontal=(i==0||i==3||i==6);g.cube(x+pos[i][0],pos[i][1],z-.12f,horizontal?.26f:.055f,horizontal?.055f:.22f,.07f,.72f,.24f,.98f,1);}
     }
 
     private static void depot(GameRenderer g,float z,float spin) {
