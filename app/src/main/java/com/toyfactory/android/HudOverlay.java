@@ -3,15 +3,58 @@ import android.content.Context;import android.graphics.Canvas;import android.gra
 public final class HudOverlay extends View{
  private final GameRenderer renderer;private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final RectF[] options=new RectF[5];private final RectF close=new RectF();
  public HudOverlay(Context c,GameRenderer r){super(c);renderer=r;setLayerType(View.LAYER_TYPE_HARDWARE,null);setClickable(true);for(int i=0;i<5;i++)options[i]=new RectF();}
- @Override protected void onDraw(Canvas c){super.onDraw(c);float w=getWidth(),h=getHeight();
- if(!renderer.isCutsceneActive()){p.setColor(Color.argb(220,225,235,235));p.setStrokeWidth(2.2f);float x=w*.5f,y=h*.48f;c.drawLine(x-8,y,x-3,y,p);c.drawLine(x+3,y,x+8,y,p);c.drawLine(x,y-8,x,y-3,p);c.drawLine(x,y+3,x,y+8,p);}
- if(renderer.isBlackout()){c.drawColor(Color.BLACK);postInvalidateDelayed(50);return;}String s=renderer.getSubtitle();if(renderer.isTitleCard()){c.drawColor(Color.BLACK);p.setColor(Color.WHITE);p.setTextAlign(Paint.Align.CENTER);p.setFakeBoldText(true);p.setTextSize(Math.max(30,h*.075f));c.drawText("POPPY PLAYTIME 6",w*.5f,h*.53f,p);p.setFakeBoldText(false);postInvalidateDelayed(50);return;}if(!s.isEmpty()){float bw=Math.min(w*.82f,850);RectF b=new RectF((w-bw)/2,h*.79f,(w+bw)/2,h*.91f);p.setColor(Color.argb(190,5,10,13));c.drawRoundRect(b,12,12,p);p.setColor(Color.WHITE);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(Math.max(15,h*.026f));c.drawText(s,w/2,h*.86f,p);}if(renderer.isCutsceneActive()){postInvalidateDelayed(50);return;}
- String o=renderer.getObjective();if(!o.isEmpty()){p.setTextAlign(Paint.Align.CENTER);p.setTextSize(Math.max(17,h*.031f));p.setColor(Color.argb(235,224,232,224));c.drawText(o,w/2,h*.16f,p);p.setColor(Color.argb(160,100,190,180));p.setStrokeWidth(2);c.drawLine(w*.36f,h*.19f,w*.64f,h*.19f,p);}
- String hint=renderer.getStoryInteractionHint();if(!hint.isEmpty()){p.setTextAlign(Paint.Align.CENTER);p.setTextSize(Math.max(13,h*.023f));p.setColor(Color.argb(235,245,190,95));c.drawText(hint,w*.5f,h*.23f,p);}
- p.setTextAlign(Paint.Align.RIGHT);p.setTextSize(Math.max(12,h*.021f));p.setColor(Color.argb(190,235,220,175));c.drawText("TOQUE DIREITA SUPERIOR: DISPARAR MÃO",w-28,h-58,p);c.drawText("TOQUE DIREITA INFERIOR: INTERAGIR",w-28,h-28,p);
- p.setTextAlign(Paint.Align.LEFT);p.setColor(Color.argb(190,205,225,230));c.drawText("MOVER",28,h-28,p);p.setColor(Color.argb(205,230,235,225));p.setTextSize(Math.max(12,h*.020f));c.drawText(renderer.getAimHint(),w*.5f,h*.90f,p);p.setColor(Color.argb(230,245,198,88));p.setTextSize(Math.max(14,h*.024f));c.drawText("GRABPACK: "+renderer.getToolName(),28,42,p);p.setColor(Color.argb(155,205,220,225));p.setTextSize(Math.max(12,h*.019f));c.drawText("CANTO SUPERIOR ESQUERDO: TROCAR MÃO",28,66,p);p.setColor(Color.argb(205,235,235,225));c.drawText("ABAIXO: ESTRELA DE LUZ  •  MAIS ABAIXO: ESTRELA ROXA UV",28,88,p);
- if(renderer.isPuzzleActive()){p.setTextAlign(Paint.Align.CENTER);p.setTextSize(Math.max(16,h*.027f));p.setColor(Color.argb(230,225,235,235));c.drawText(renderer.getPuzzleTitle(),w*.5f,h*.10f,p);p.setTextSize(Math.max(12,h*.020f));p.setColor(Color.argb(190,170,205,210));c.drawText(renderer.getPuzzleInstruction(),w*.5f,h*.135f,p);}
- postInvalidateDelayed(50);}
+ @Override protected void onDraw(Canvas c){
+  super.onDraw(c);
+  float w=getWidth(),h=getHeight();
+  if(renderer.isBlackout()){
+   c.drawColor(Color.BLACK);
+   postInvalidateDelayed(50);
+   return;
+  }
+  if(renderer.isTitleCard()){
+   c.drawColor(Color.BLACK);
+   p.setColor(Color.WHITE);
+   p.setTextAlign(Paint.Align.CENTER);
+   p.setFakeBoldText(true);
+   p.setTextSize(Math.max(30,h*.075f));
+   c.drawText("POPPY PLAYTIME 6",w*.5f,h*.53f,p);
+   p.setFakeBoldText(false);
+   postInvalidateDelayed(50);
+   return;
+  }
+  // Immersive presentation: no persistent crosshair, control labels, tool labels,
+  // interaction markers, or permanent HUD. Only temporary story text is rendered.
+  if(renderer.isCutsceneActive()){
+   String subtitle=renderer.getSubtitle();
+   if(!subtitle.isEmpty())drawCinematicText(c,subtitle,w,h,.80f);
+   postInvalidateDelayed(50);
+   return;
+  }
+  String subtitle=renderer.getSubtitle();
+  if(!subtitle.isEmpty())drawCinematicText(c,subtitle,w,h,.84f);
+  else{
+   String objective=renderer.getObjective();
+   if(!objective.isEmpty()){
+    p.setColor(Color.WHITE);
+    p.setTextAlign(Paint.Align.CENTER);
+    p.setFakeBoldText(true);
+    p.setTextSize(Math.max(22,h*.045f));
+    c.drawText(objective,w*.5f,h*.18f,p);
+    p.setFakeBoldText(false);
+   }
+  }
+  postInvalidateDelayed(50);
+ }
+ private void drawCinematicText(Canvas c,String text,float w,float h,float y){
+  float bw=Math.min(w*.86f,900f);
+  RectF b=new RectF((w-bw)/2f,h*(y-.065f),(w+bw)/2f,h*(y+.035f));
+  p.setColor(Color.argb(168,2,5,8));
+  c.drawRoundRect(b,8,8,p);
+  p.setColor(Color.WHITE);
+  p.setTextAlign(Paint.Align.CENTER);
+  p.setTextSize(Math.max(16,h*.027f));
+  c.drawText(text,w*.5f,h*y,p);
+ }
  private void drawPuzzle(Canvas c,float w,float h){p.setColor(Color.argb(205,2,6,10));c.drawRect(0,0,w,h,p);float pw=Math.min(w*.72f,820),ph=h*.64f,l=(w-pw)/2,t=(h-ph)/2;RectF panel=new RectF(l,t,l+pw,t+ph);p.setColor(Color.rgb(12,20,29));c.drawRoundRect(panel,22,22,p);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(2);p.setColor(Color.rgb(54,150,164));c.drawRoundRect(panel,22,22,p);p.setStyle(Paint.Style.FILL);
  p.setTextAlign(Paint.Align.LEFT);p.setFakeBoldText(true);p.setTextSize(Math.max(22,h*.042f));p.setColor(Color.WHITE);c.drawText(renderer.getPuzzleTitle(),l+pw*.07f,t+ph*.19f,p);p.setFakeBoldText(false);p.setTextSize(Math.max(14,h*.023f));p.setColor(Color.rgb(178,196,205));c.drawText(renderer.getPuzzleInstruction(),l+pw*.07f,t+ph*.30f,p);p.setColor(Color.rgb(83,193,196));c.drawText(renderer.getPuzzleProgressText()+"   •   ETAPA "+renderer.getPuzzleProgress()+"/"+renderer.getPuzzleLength(),l+pw*.07f,t+ph*.41f,p);
  int n=renderer.getPuzzleOptionCount();float gap=pw*.018f,total=pw*.78f,bw=(total-gap*(n-1))/n,start=l+(pw-total)/2,by=t+ph*.52f,bh=ph*.22f;
