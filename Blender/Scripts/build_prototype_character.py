@@ -161,7 +161,7 @@ for key,act in actions.items():
             delta=o.matrix_world @ rest[o.name].inverted()
             transforms.append(col_major(C @ delta @ Ci))
         frames.append({"frame":frame-1,"matrices":transforms})
-    clips[key]={"fps":24,"frames":frames,"duration":30}
+    clips[key]={"fps":24,"frames":frames,"duration":30,"loop":key in ("idle","walk","run","search","chase")}
 with open(os.path.join(OUT,"prototype_character.json"),"w",encoding="utf-8") as f:
     json.dump({"name":"Prototype_Original_Articulated","parts":records,"animations":clips},f,separators=(",",":"))
 print("PROTOTYPE_RIG_EXPORT_OK",len(records),"parts",len(clips),"clips")
