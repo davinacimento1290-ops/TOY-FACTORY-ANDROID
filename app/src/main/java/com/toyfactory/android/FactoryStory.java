@@ -28,7 +28,7 @@ final class FactoryStory {
         float dt=Math.min(.05f,Math.max(0f,(now-lastTick)/1000f));
         lastTick=now;
         long elapsed=(now-startedAt)/1000L;
-        if(elapsed>=27L&&exitOpened)chaseStarted=true;
+        if(elapsed>=16L)chaseStarted=true;
         if(chaseStarted&&!gibletFound){
             float playerSpeed=(float)Math.sqrt(playerDx*playerDx+playerDz*playerDz)/Math.max(dt,.001f);
             float enemySpeed=Math.min(4.3f,2.5f+Math.max(0f,elapsed-27L)*.025f);
@@ -76,8 +76,14 @@ final class FactoryStory {
     void reset(){startedAt=SystemClock.elapsedRealtime();lastTick=startedAt;eventUntil=0L;event="";chaseDistance=17f;completedDelays=0;chaseStarted=false;gibletFound=false;nearCatchWarned=false;}
 
     boolean isChaseStarted(){return chaseStarted;}
-    boolean isDoctorVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)<13000L;}
-    boolean isPrototypeVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)>=13000L;}
+    boolean isCutsceneActive(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t<16000L;}
+    boolean isDoctorVisible(){return !gibletFound&&(SystemClock.elapsedRealtime()-startedAt)<8200L;}
+    boolean isPrototypeRevealVisible(){long t=SystemClock.elapsedRealtime()-startedAt;return !gibletFound&&t>=9800L&&t<16000L;}
+    boolean isPrototypeVisible(){return !gibletFound&&((SystemClock.elapsedRealtime()-startedAt)>=9800L);}
+    float getCameraYaw(float base){float t=(SystemClock.elapsedRealtime()-startedAt)/1000f;if(t<8.2f)return base;float a=Math.min(1f,Math.max(0f,(t-8.2f)/2.1f));a=a*a*(3f-2f*a);return base+1.12f*a;}
+    float getCameraPitch(float base){float t=(SystemClock.elapsedRealtime()-startedAt)/1000f;if(t<8.2f)return base;float a=Math.min(1f,Math.max(0f,(t-8.2f)/2.1f));a=a*a*(3f-2f*a);return base-.035f*a;}
+    float getRevealPrototypeX(float playerX){return playerX+4.6f;}
+    float getRevealPrototypeZ(float playerZ){return playerZ-2.7f;}
     boolean isGibletFound(){return gibletFound;}
     int getCompletedDelays(){return completedDelays;}
     float getPrototypeZ(float playerZ){return playerZ+chaseDistance;}
@@ -86,12 +92,10 @@ final class FactoryStory {
     String getSubtitle(){
         long t=(SystemClock.elapsedRealtime()-startedAt)/1000L;
         if(t<3)return "VOCÊ: Doutor? Onde eu estou?";
-        if(t<7)return "THE DOCTOR: Você está na ala médica. Escute com atenção.";
-        if(t<10)return "VOCÊ: O que aconteceu comigo?";
-        if(t<13)return "THE DOCTOR: Encontre uma saída. Espere... há alguém atrás de você!";
-        if(t<17)return "THE PROTOTYPE: Eu te salvei...";
-        if(t<22)return "THE PROTOTYPE: ...para você virar um brinquedo.";
-        if(t<27)return "THE PROTOTYPE: Só que você me desobedeceu.";
+        if(t<6.5f)return "THE DOCTOR: Você está na ala médica. Escute com atenção.";
+        if(t<8.2f)return "VOCÊ: Doutor...? Você ainda está aí?";
+        if(t<12.5f)return "THE PROTOTYPE: Eu te salvei...";
+        if(t<16f)return "THE PROTOTYPE: ...para você virar um brinquedo. Só que você me desobedeceu.";
         if(SystemClock.elapsedRealtime()<eventUntil)return event;
         if(gibletFound)return "GIBLET: Eu sei uma passagem. Venha comigo!";
         return "";
@@ -99,8 +103,8 @@ final class FactoryStory {
 
     String getObjective(float playerZ){
         long t=(SystemClock.elapsedRealtime()-startedAt)/1000L;
-        if(t>=9&&t<15)return "ENCONTRE UMA SAÍDA DA ALA MÉDICA";
-        if(!chaseStarted&&t>=27L)return "LIBERE A SAÍDA DA ALA MÉDICA";
+        if(t>=2&&t<6)return "OBSERVE A TRANSMISSÃO";
+        if(t>=16L&&!chaseStarted)return "FUJA PELO CORREDOR";
         if(chaseStarted&&!gibletFound){
             if(completedDelays==0&&playerZ>-278f)return "FUJA — PROCURE O DESVIO FERROVIÁRIO";
             if(completedDelays==1&&playerZ>-372f)return "ALCANCE O FREIO DA ESTEIRA";
