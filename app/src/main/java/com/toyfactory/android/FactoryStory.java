@@ -91,7 +91,7 @@ final class FactoryStory {
         if(t<13)return "THE DOCTOR: Encontre uma saída. Espere... há alguém atrás de você!";
         if(t<17)return "THE PROTOTYPE: Eu te salvei...";
         if(t<22)return "THE PROTOTYPE: ...para você virar um brinquedo.";
-        if(t<27)return "THE PROTOTYPE: Mas você me desobedeceu.";
+        if(t<27)return "THE PROTOTYPE: Só que você me desobedeceu.";
         if(SystemClock.elapsedRealtime()<eventUntil)return event;
         if(gibletFound)return "GIBLET: Eu sei uma passagem. Venha comigo!";
         return "";
